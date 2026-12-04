@@ -110,6 +110,7 @@ class _LockWillHomeControllerState extends State<LockWillHomeController>
     _curriculumService.syncQuestionsFromGitHub(profile.githubRepo);
 
     final hasPerm = await _lockService.hasRequiredPermissions();
+    await _lockService.setDailyBaseMinutes(profile.dailyBaseMinutes);
     if (hasPerm && profile.blockedPackages.isNotEmpty) {
       await _lockService.startMonitoring(profile.blockedPackages);
     }
@@ -120,10 +121,8 @@ class _LockWillHomeControllerState extends State<LockWillHomeController>
       _curriculumService.resetSessionHistory();
       await _storage.saveUsageState(fresh);
       usage = fresh;
-      // Sang ngày mới tự động nạp quỹ miễn phí đầu ngày xuống Android Native.
-      if (profile.dailyBaseMinutes > 0) {
-        await _lockService.unlockForMinutes(profile.dailyBaseMinutes);
-      }
+      // Sang ngày mới: KHÔNG bảo lưu thời gian tích lũy ngày cũ — luôn đặt lại cố định đúng bằng dailyBaseMinutes!
+      await _lockService.resetRemainingToMinutes(profile.dailyBaseMinutes);
     }
 
     final rem = await _lockService.getRemainingUnlockSeconds();
@@ -294,6 +293,7 @@ class _LockWillHomeControllerState extends State<LockWillHomeController>
           onSaveProfile: (updated) async {
             await _storage.saveProfile(updated);
             await _audioGuide.applyProfileSettings(updated);
+            await _lockService.setDailyBaseMinutes(updated.dailyBaseMinutes);
             _curriculumService.resetSessionHistory();
             final apps = await _resolveBlockedAppInfos(updated.blockedPackages);
             setState(() {
@@ -366,6 +366,7 @@ class _LockWillHomeControllerState extends State<LockWillHomeController>
           await _storage.saveProfile(configuredProfile);
           await _storage.markOnboardingCompleted();
           await _audioGuide.applyProfileSettings(configuredProfile);
+          await _lockService.setDailyBaseMinutes(configuredProfile.dailyBaseMinutes);
           _curriculumService.resetSessionHistory();
           final apps =
               await _resolveBlockedAppInfos(configuredProfile.blockedPackages);

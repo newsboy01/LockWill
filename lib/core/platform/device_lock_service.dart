@@ -29,6 +29,8 @@ abstract class DeviceLockService {
   Future<void> stopMonitoring();
   Future<void> lockDeviceApps();
   Future<void> unlockForMinutes(int minutes);
+  Future<void> setDailyBaseMinutes(int minutes);
+  Future<void> resetRemainingToMinutes(int minutes);
   Future<int> getRemainingUnlockSeconds();
   Future<bool> launchApp(String packageName);
   Future<List<InstalledAppInfo>> getInstalledApps();
@@ -178,6 +180,26 @@ class MethodChannelDeviceLockService implements DeviceLockService {
     } on MissingPluginException {
       // Safe fallback.
     }
+  }
+
+  @override
+  Future<void> setDailyBaseMinutes(int minutes) async {
+    if (kIsWeb) return;
+    try {
+      await _channel.invokeMethod<void>('setDailyBaseMinutes', {
+        'minutes': minutes,
+      });
+    } catch (_) {}
+  }
+
+  @override
+  Future<void> resetRemainingToMinutes(int minutes) async {
+    if (kIsWeb) return;
+    try {
+      await _channel.invokeMethod<void>('resetRemainingToMinutes', {
+        'minutes': minutes,
+      });
+    } catch (_) {}
   }
 
   @override

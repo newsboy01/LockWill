@@ -339,7 +339,7 @@ class LockScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  'Thời gian giải trí còn lại (bảo lưu khi tắt màn hình)',
+                  'Thời gian giải trí hôm nay (00:00 sang ngày mới tự đặt lại cố định ${profile.dailyBaseMinutes} phút)',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: r.isCompactPhone ? 12 : 13.5,

@@ -81,6 +81,17 @@ class MainActivity : FlutterActivity() {
                         LockOverlayManager.hideOverlay(this)
                         result.success(null)
                     }
+                    "setDailyBaseMinutes" -> {
+                        val minutes = call.argument<Int>("minutes") ?: 30
+                        UsageMonitorService.saveDailyBaseMinutes(this, minutes)
+                        result.success(null)
+                    }
+                    "resetRemainingToMinutes" -> {
+                        val minutes = call.argument<Int>("minutes") ?: 30
+                        UsageMonitorService.resetRemainingToMinutes(this, minutes)
+                        if (minutes > 0) LockOverlayManager.hideOverlay(this)
+                        result.success(null)
+                    }
                     "getRemainingUnlockSeconds" -> {
                         result.success(UsageMonitorService.getRemainingSeconds(this).toInt())
                     }

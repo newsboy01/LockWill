@@ -38,6 +38,8 @@ class UsageMonitorService : Service() {
         const val PREFS_NAME = "lockwill_native_prefs"
         const val KEY_BLOCKED_PACKAGES = "blocked_packages"
         const val KEY_REMAINING_SECONDS = "remaining_unlock_seconds"
+        const val KEY_REMAINING_DATE = "remaining_unlock_date"
+        const val KEY_DAILY_BASE_MINUTES = "daily_base_minutes"
         const val KEY_USAGE_LOG_JSON = "daily_app_usage_json"
         const val KEY_USAGE_DATE = "daily_app_usage_date"
         const val KEY_CURRENT_APP = "current_active_app"
@@ -47,6 +49,28 @@ class UsageMonitorService : Service() {
 
         fun todayDateStr(): String {
             return SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
+        }
+
+        fun saveDailyBaseMinutes(context: Context, minutes: Int) {
+            val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            prefs.edit().putInt(KEY_DAILY_BASE_MINUTES, minutes.coerceAtLeast(0)).apply()
+        }
+
+        /**
+         * Nếu đã sang ngày mới (00:00), KHÔNG bảo lưu thời gian tích lũy ngày hôm qua —
+         * luôn đặt lại cố định đúng bằng `daily_base_minutes` phụ huynh đã cài (VD: 30 phút).
+         */
+        fun ensureFreshDayNative(context: Context) {
+            val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            val today = todayDateStr()
+            val savedDate = prefs.getString(KEY_REMAINING_DATE, "")
+            if (savedDate != today) {
+                val baseMins = prefs.getInt(KEY_DAILY_BASE_MINUTES, 30).coerceAtLeast(0)
+                prefs.edit()
+                    .putString(KEY_REMAINING_DATE, today)
+                    .putLong(KEY_REMAINING_SECONDS, baseMins * 60L)
+                    .apply()
+            }
         }
 
         fun saveBlockedPackages(context: Context, packages: List<String>) {
@@ -60,17 +84,33 @@ class UsageMonitorService : Service() {
         }
 
         fun grantMinutes(context: Context, minutes: Int) {
+            ensureFreshDayNative(context)
             val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             val current = prefs.getLong(KEY_REMAINING_SECONDS, 0L).coerceAtLeast(0L)
-            prefs.edit().putLong(KEY_REMAINING_SECONDS, current + minutes * 60L).apply()
+            prefs.edit()
+                .putString(KEY_REMAINING_DATE, todayDateStr())
+                .putLong(KEY_REMAINING_SECONDS, current + minutes * 60L)
+                .apply()
+        }
+
+        fun resetRemainingToMinutes(context: Context, minutes: Int) {
+            val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            prefs.edit()
+                .putString(KEY_REMAINING_DATE, todayDateStr())
+                .putLong(KEY_REMAINING_SECONDS, minutes.coerceAtLeast(0) * 60L)
+                .apply()
         }
 
         fun lockNow(context: Context) {
             val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            prefs.edit().putLong(KEY_REMAINING_SECONDS, 0L).apply()
+            prefs.edit()
+                .putString(KEY_REMAINING_DATE, todayDateStr())
+                .putLong(KEY_REMAINING_SECONDS, 0L)
+                .apply()
         }
 
         fun getRemainingSeconds(context: Context): Long {
+            ensureFreshDayNative(context)
             val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             return prefs.getLong(KEY_REMAINING_SECONDS, 0L).coerceAtLeast(0L)
         }
@@ -142,9 +182,10 @@ class UsageMonitorService : Service() {
     }
 
     private fun tickMonitor(elapsedSec: Long) {
+        ensureFreshDayNative(this)
         val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
         if (!pm.isInteractive) {
-            // Màn hình đang tắt -> Bảo lưu thời gian giải trí của bé, không trừ!
+            // Màn hình đang tắt -> Không trừ giây trong ngày hiện tại.
             return
         }
 
