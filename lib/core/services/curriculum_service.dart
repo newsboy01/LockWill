@@ -7,11 +7,42 @@ import '../models/child_profile.dart';
 import '../models/question.dart';
 
 class CurriculumService {
-  static const _cacheKey = 'lockwill_remote_questions_cache_v2';
+  static const _cacheKey = 'lockwill_remote_questions_cache_v3';
   static const _masteryKey = 'lockwill_question_mastery_v1';
+  static const _recentStaticIdsKey = 'lockwill_recent_static_ids_v1';
+  static const _recentDynPromptsKey = 'lockwill_recent_dyn_prompts_v1';
   List<Question>? _cachedQuestions;
   final Set<String> _askedPromptsInSession = <String>{};
   final Random _random = Random();
+
+  Future<List<String>> _loadStringList(String key) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      return prefs.getStringList(key) ?? <String>[];
+    } catch (_) {
+      return <String>[];
+    }
+  }
+
+  Future<void> _saveRecentList(
+    String key,
+    List<String> existing,
+    Iterable<String> newlyAdded,
+    int maxLen,
+  ) async {
+    try {
+      final added = newlyAdded.toList();
+      if (added.isEmpty) return;
+      final merged = List<String>.from(existing)
+        ..removeWhere((e) => added.contains(e))
+        ..addAll(added);
+      if (merged.length > maxLen) {
+        merged.removeRange(0, merged.length - maxLen);
+      }
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setStringList(key, merged);
+    } catch (_) {}
+  }
 
   /// Chuẩn hóa ID câu hỏi để lưu lịch sử thông thạo (câu động gom theo dạng bài `dyn_vc`, `dyn_dd`...).
   String _masteryKeyForId(String id) {
@@ -131,6 +162,13 @@ class CurriculumService {
     final all = _cachedQuestions!;
     final mode = profile.subjectMode;
     final mastery = await _loadMasteryMap();
+    final recentStaticList = await _loadStringList(_recentStaticIdsKey);
+    final recentDynList = await _loadStringList(_recentDynPromptsKey);
+    final recentStaticSet = recentStaticList.toSet();
+    final recentDynSet = recentDynList.toSet();
+    final recentIndex = <String, int>{
+      for (var i = 0; i < recentStaticList.length; i++) recentStaticList[i]: i,
+    };
 
     // Lọc câu tĩnh cùng lớp + đúng chủ đề phụ huynh chọn.
     final sameGradeAndTopic = all
@@ -138,37 +176,57 @@ class CurriculumService {
             q.grade == profile.grade && _matchesSubjectMode(q, mode))
         .toList();
 
-    // Phân 3 nhóm ưu tiên:
-    // 1. Câu bé từng làm sai (wrongCount > 0) -> ưu tiên ra lại để củng cố
-    // 2. Câu mới hoặc chưa thành thạo (correctStreak < 2)
-    // 3. Câu bé đã trả lời đúng nhiều lần (correctStreak >= 2) -> ít ra lại hơn
-    List<Question> prioritizeByMastery(List<Question> items) {
-      final needReview = <Question>[];
-      final learning = <Question>[];
-      final mastered = <Question>[];
+    // Phân 4 tầng ưu tiên kết hợp Độ mới (chưa hỏi ở các phiên trước) + Độ thành thạo:
+    // 1. Câu CHƯA từng hỏi gần đây & chưa thành thạo (hoặc từng làm sai) -> Ưu tiên cao nhất
+    // 2. Câu CHƯA từng hỏi gần đây & đã thành thạo -> Giữ sự mới mẻ
+    // 3. Câu đã hỏi trước đây nhưng bé từng làm sai -> Ôn lại theo thứ tự cũ nhất trước
+    // 4. Các câu cũ còn lại -> Xếp theo thứ tự đã hỏi lâu nhất trước (tránh lặp phiên liền kề)
+    List<Question> prioritizeByFreshnessAndMastery(List<Question> items) {
+      final freshLearning = <Question>[];
+      final freshMastered = <Question>[];
+      final needReviewOlder = <Question>[];
+      final olderRecent = <Question>[];
+
       for (final q in items) {
         final stats = mastery[_masteryKeyForId(q.id)];
         final wrong = stats?['wrongCount'] ?? 0;
         final streak = stats?['correctStreak'] ?? 0;
-        if (wrong > 0) {
-          needReview.add(q);
-        } else if (streak >= 2) {
-          mastered.add(q);
+        final seenRecently = recentStaticSet.contains(q.id);
+
+        if (!seenRecently) {
+          if (streak >= 2 && wrong == 0) {
+            freshMastered.add(q);
+          } else {
+            freshLearning.add(q);
+          }
+        } else if (wrong > 0) {
+          needReviewOlder.add(q);
         } else {
-          learning.add(q);
+          olderRecent.add(q);
         }
       }
-      needReview.shuffle(_random);
-      learning.shuffle(_random);
-      mastered.shuffle(_random);
-      // Nếu có câu đã thành thạo, thỉnh thoảng mới xen 1 phần nhỏ để ôn nhẹ
-      final cappedMastered = mastered.length > 2
-          ? mastered.take((mastered.length / 2).ceil()).toList()
-          : mastered;
-      return [...needReview, ...learning, ...cappedMastered];
+
+      freshLearning.shuffle(_random);
+      freshMastered.shuffle(_random);
+      needReviewOlder.sort(
+        (a, b) => (recentIndex[a.id] ?? 0).compareTo(recentIndex[b.id] ?? 0),
+      );
+      olderRecent.sort(
+        (a, b) => (recentIndex[a.id] ?? 0).compareTo(recentIndex[b.id] ?? 0),
+      );
+
+      final cappedMastered = freshMastered.length > 3
+          ? freshMastered.take((freshMastered.length * 0.7).ceil()).toList()
+          : freshMastered;
+      return [
+        ...freshLearning,
+        ...cappedMastered,
+        ...needReviewOlder,
+        ...olderRecent,
+      ];
     }
 
-    final unseenStatic = prioritizeByMastery(
+    final unseenStatic = prioritizeByFreshnessAndMastery(
       sameGradeAndTopic
           .where((q) => !_askedPromptsInSession.contains(q.prompt))
           .toList(),
@@ -176,6 +234,8 @@ class CurriculumService {
 
     final result = <Question>[];
     final usedPrompts = <String>{};
+    final pickedStaticIds = <String>[];
+    final pickedDynPrompts = <String>[];
 
     // Nếu phụ huynh chọn 1 chủ đề cụ thể KHÔNG phải Toán (VD: Tiếng Việt, Tiếng Anh, TN&XH, Đố vui),
     // ưu tiên lấy tối đa các câu của đúng chủ đề đó.
@@ -187,10 +247,11 @@ class CurriculumService {
         result.add(q);
         usedPrompts.add(q.prompt);
         _askedPromptsInSession.add(q.prompt);
+        pickedStaticIds.add(q.id);
       }
-      // Nếu chủ đề đơn lẻ cần nhiều câu hơn kho chưa hỏi, lấy thêm câu khác trong cùng chủ đề (ưu tiên câu hay sai)
+      // Nếu chủ đề đơn lẻ cần nhiều câu hơn kho chưa hỏi trong phiên, lấy tiếp theo thứ tự cũ nhất trước
       if (result.length < count) {
-        final fallbackSameTopic = prioritizeByMastery(
+        final fallbackSameTopic = prioritizeByFreshnessAndMastery(
           sameGradeAndTopic
               .where((q) => !usedPrompts.contains(q.prompt))
               .toList(),
@@ -199,40 +260,71 @@ class CurriculumService {
           if (result.length >= count) break;
           result.add(q);
           usedPrompts.add(q.prompt);
+          pickedStaticIds.add(q.id);
         }
       }
     } else {
       // Chế độ Ngẫu nhiên nhiều chủ đề HOẶC chỉ môn Toán
       final ratio = mode.toLowerCase() == 'toán'
           ? 0.35
-          : (profile.isPreschool ? 0.75 : (profile.grade == 1 ? 0.6 : 0.4));
+          : (profile.isPreschool ? 0.75 : (profile.grade == 1 ? 0.7 : 0.4));
       final maxStatic =
           (count * ratio).ceil().clamp(0, unseenStatic.length);
       for (final q in unseenStatic.take(maxStatic)) {
         result.add(q);
         usedPrompts.add(q.prompt);
         _askedPromptsInSession.add(q.prompt);
+        pickedStaticIds.add(q.id);
+      }
+      if (result.length < (count * ratio).ceil() &&
+          sameGradeAndTopic.isNotEmpty) {
+        final fallbackOlder = prioritizeByFreshnessAndMastery(
+          sameGradeAndTopic
+              .where((q) => !usedPrompts.contains(q.prompt))
+              .toList(),
+        );
+        final targetStatic = (count * ratio).ceil();
+        for (final q in fallbackOlder) {
+          if (result.length >= targetStatic) break;
+          result.add(q);
+          usedPrompts.add(q.prompt);
+          pickedStaticIds.add(q.id);
+        }
       }
     }
 
-    // Bù đủ số câu bằng bộ sinh Toán động (ưu tiên dạng bài bé hay sai, giảm dạng bé làm đúng nhiều).
+    // Bù đủ số câu bằng bộ sinh Toán & Logic động (xoay vòng đa dạng dạng bài, không lặp lại các phiên trước).
+    final g1ModeBag = List<int>.generate(10, (i) => i)..shuffle(_random);
+    var g1Cursor = 0;
     var guard = 0;
-    while (result.length < count && guard < 120) {
+    while (result.length < count && guard < 150) {
       guard++;
-      final weightedMode = _pickWeightedDynamicMode(mastery, result.length + guard);
+      final int? chosenMode;
+      if (profile.grade == 1) {
+        chosenMode = g1ModeBag[g1Cursor % g1ModeBag.length];
+        g1Cursor++;
+      } else {
+        chosenMode = _pickWeightedDynamicMode(mastery, result.length + guard);
+      }
       final generated = _generateDynamicQuestion(
         profile: profile,
         difficulty: targetDifficulty,
         seedIndex: result.length + guard,
-        forcedMode: weightedMode,
+        forcedMode: chosenMode,
       );
+      final allowRecentFallback = guard > 80;
       if (!usedPrompts.contains(generated.prompt) &&
-          !_askedPromptsInSession.contains(generated.prompt)) {
+          !_askedPromptsInSession.contains(generated.prompt) &&
+          (allowRecentFallback || !recentDynSet.contains(generated.prompt))) {
         result.add(generated);
         usedPrompts.add(generated.prompt);
         _askedPromptsInSession.add(generated.prompt);
+        pickedDynPrompts.add(generated.prompt);
       }
     }
+
+    await _saveRecentList(_recentStaticIdsKey, recentStaticList, pickedStaticIds, 90);
+    await _saveRecentList(_recentDynPromptsKey, recentDynList, pickedDynPrompts, 50);
 
     result.shuffle(_random);
     return result;
@@ -279,6 +371,14 @@ class CurriculumService {
     }
     if (grade == 0) {
       return _generatePreschool5Question(
+        profile: profile,
+        difficulty: difficulty,
+        seedIndex: seedIndex,
+        forcedMode: forcedMode,
+      );
+    }
+    if (grade == 1) {
+      return _generateGrade1DynamicQuestion(
         profile: profile,
         difficulty: difficulty,
         seedIndex: seedIndex,
@@ -642,6 +742,403 @@ class CurriculumService {
       hintText: 'Giơ $a ngón tay, thêm $b ngón tay nữa rồi đếm nhé: đáp án là $ans!',
       minOption: 1,
       maxOption: 10,
+    );
+  }
+
+  /// Bộ sinh câu hỏi Toán & Tư duy Lớp 1 gồm 10 dạng phong phú (đếm, dãy số, điền số thiếu,
+  /// so sánh, nhập bàn phím, toán lời văn, xem giờ đồng hồ, chục & đơn vị, số liền trước/sau, tính nhẩm 2 bước).
+  Question _generateGrade1DynamicQuestion({
+    required ChildProfile profile,
+    required QuestionDifficulty difficulty,
+    required int seedIndex,
+    int? forcedMode,
+  }) {
+    final mode = (forcedMode ?? seedIndex) % 10;
+    final ts = DateTime.now().microsecondsSinceEpoch;
+    const emojis = ['🍎', '🍓', '⭐', '🎈', '🐥', '🌸', '🚗', '🧁'];
+
+    // 0: Đếm hình gộp 2 nhóm (phạm vi 10-18)
+    if (mode == 0) {
+      final icon = emojis[_random.nextInt(emojis.length)];
+      final maxEach = difficulty == QuestionDifficulty.easy ? 5 : 9;
+      final a = _random.nextInt(maxEach) + 1;
+      final b = _random.nextInt(maxEach) + 1;
+      final ans = a + b;
+      return _buildNumericChoiceQuestion(
+        id: 'dyn_vc_g1_${ts}_$seedIndex',
+        grade: 1,
+        textbook: profile.textbook.code,
+        week: profile.currentWeek,
+        difficulty: difficulty,
+        type: 'visual_count',
+        prompt: 'Đếm gộp hai nhóm xem có tất cả bao nhiêu hình?',
+        audioText: 'Bé hãy đếm xem hai nhóm có tất cả bao nhiêu hình trên màn hình nhé!',
+        visualEmoji: '${icon * a}  +  ${icon * b}  =  ?',
+        answer: ans,
+        hintText: 'Bên trái có $a hình, đếm tiếp thêm $b hình bên phải sẽ được $ans hình!',
+        minOption: 2,
+        maxOption: 18,
+      );
+    }
+
+    // 1: Kéo thả dãy số (đếm xuôi / đếm ngược / tròn chục)
+    if (mode == 1) {
+      final subType = _random.nextInt(3);
+      if (subType == 0) {
+        final start = _random.nextInt(15) + 1;
+        final ans = start + 2;
+        return _buildNumericChoiceQuestion(
+          id: 'dyn_dd_g1seq_${ts}_$seedIndex',
+          grade: 1,
+          textbook: profile.textbook.code,
+          week: profile.currentWeek,
+          difficulty: difficulty,
+          type: 'drag_drop',
+          prompt: 'Kéo số còn thiếu (đếm xuôi): $start, ${start + 1}, [ ? ], ${start + 3}',
+          audioText: 'Bé đếm xuôi: $start, ${start + 1}, rồi đến số mấy?',
+          visualEmoji: '$start ➡️ ${start + 1} ➡️ ⬜ ➡️ ${start + 3}',
+          answer: ans,
+          hintText: 'Đứng ngay sau số ${start + 1} là số $ans đó!',
+          minOption: 1,
+          maxOption: 25,
+        );
+      } else if (subType == 1) {
+        final start = _random.nextInt(12) + 6;
+        final ans = start - 2;
+        return _buildNumericChoiceQuestion(
+          id: 'dyn_dd_g1rev_${ts}_$seedIndex',
+          grade: 1,
+          textbook: profile.textbook.code,
+          week: profile.currentWeek,
+          difficulty: difficulty,
+          type: 'drag_drop',
+          prompt: 'Kéo số còn thiếu (đếm ngược): $start, ${start - 1}, [ ? ], ${start - 3}',
+          audioText: 'Bé đếm lùi: $start, ${start - 1}, rồi đến số mấy?',
+          visualEmoji: '$start ➡️ ${start - 1} ➡️ ⬜ ➡️ ${start - 3}',
+          answer: ans,
+          hintText: 'Đếm lùi 1 đơn vị từ ${start - 1} xuống là số $ans!',
+          minOption: 1,
+          maxOption: 25,
+        );
+      } else {
+        final startTen = (_random.nextInt(6) + 1) * 10;
+        final ans = startTen + 20;
+        return _buildNumericChoiceQuestion(
+          id: 'dyn_dd_g1ten_${ts}_$seedIndex',
+          grade: 1,
+          textbook: profile.textbook.code,
+          week: profile.currentWeek,
+          difficulty: difficulty,
+          type: 'drag_drop',
+          prompt: 'Kéo số tròn chục còn thiếu: $startTen, ${startTen + 10}, [ ? ], ${startTen + 30}',
+          audioText: 'Đếm thêm 10: $startTen, ${startTen + 10}, rồi đến mấy chục?',
+          visualEmoji: '$startTen ➡️ ${startTen + 10} ➡️ ⬜ ➡️ ${startTen + 30}',
+          answer: ans,
+          hintText: 'Mỗi bước tăng thêm 10, sau ${startTen + 10} là $ans!',
+          minOption: 10,
+          maxOption: 99,
+        );
+      }
+    }
+
+    // 2: Kéo thả tìm số ẩn trong phép cộng (a + [?] = sum)
+    if (mode == 2) {
+      final limit = difficulty == QuestionDifficulty.easy ? 10 : 18;
+      final a = _random.nextInt(limit - 3) + 1;
+      final b = _random.nextInt(limit - a) + 1;
+      final sum = a + b;
+      return _buildNumericChoiceQuestion(
+        id: 'dyn_dd_g1add_${ts}_$seedIndex',
+        grade: 1,
+        textbook: profile.textbook.code,
+        week: profile.currentWeek,
+        difficulty: difficulty,
+        type: 'drag_drop',
+        prompt: 'Kéo số thích hợp vào ô trống: $a + [ ? ] = $sum',
+        audioText: '$a cộng mấy để bằng $sum? Bé hãy chọn số đúng nhé!',
+        visualEmoji: '$a  +  ⬜  =  $sum',
+        answer: b,
+        hintText: 'Từ $a đếm thêm mấy bước nữa tới $sum? Đáp án là $b!',
+        minOption: 1,
+        maxOption: 18,
+      );
+    }
+
+    // 3: So sánh > < = (so sánh số hoặc so sánh phép tính với số)
+    if (mode == 3) {
+      if (difficulty != QuestionDifficulty.easy && _random.nextBool()) {
+        final a = _random.nextInt(9) + 1;
+        final b = _random.nextInt(9) + 1;
+        final sum = a + b;
+        final delta = _random.nextInt(3) - 1; // -1, 0, +1
+        final c = max(1, sum + delta);
+        final correctIdx = sum > c ? 0 : (sum < c ? 1 : 2);
+        return Question(
+          id: 'dyn_cmp_g1exp_${ts}_$seedIndex',
+          grade: 1,
+          textbookCode: profile.textbook.code,
+          week: profile.currentWeek,
+          subject: 'Toán - So sánh',
+          difficulty: difficulty,
+          type: 'compare_math',
+          prompt: 'So sánh phép tính: $a + $b  .....  $c',
+          audioText: 'Tính $a cộng $b rồi so sánh với số $c xem lớn hơn, bé hơn hay bằng!',
+          visualEmoji: '($a + $b)   ⬜   $c',
+          options: const ['>', '<', '='],
+          correctIndex: correctIdx,
+          hintText: 'Ta có $a + $b = $sum. So sánh $sum với $c để chọn dấu nhé!',
+        );
+      }
+      final maxVal = difficulty == QuestionDifficulty.easy ? 20 : 99;
+      final a = _random.nextInt(maxVal) + 1;
+      final b = _random.nextInt(maxVal) + 1;
+      final correctIdx = a > b ? 0 : (a < b ? 1 : 2);
+      return Question(
+        id: 'dyn_cmp_g1_${ts}_$seedIndex',
+        grade: 1,
+        textbookCode: profile.textbook.code,
+        week: profile.currentWeek,
+        subject: 'Toán - So sánh',
+        difficulty: difficulty,
+        type: 'compare_math',
+        prompt: 'Chọn dấu thích hợp: $a  .....  $b',
+        audioText: 'Bé hãy so sánh số $a và số $b, chọn dấu lớn hơn, bé hơn hoặc bằng!',
+        visualEmoji: '$a   ⬜   $b',
+        options: const ['>', '<', '='],
+        correctIndex: correctIdx,
+        hintText: a > b
+            ? '$a lớn hơn $b nên chọn dấu >.'
+            : (a < b ? '$a bé hơn $b nên chọn dấu <.' : 'Hai số bằng nhau nên chọn dấu =.'),
+      );
+    }
+
+    // 4: Nhập bàn phím (cộng/trừ phạm vi 10-18 hoặc cộng/trừ số tròn chục)
+    if (mode == 4) {
+      late int a, b, ans;
+      late String op;
+      if (difficulty == QuestionDifficulty.hard && _random.nextBool()) {
+        if (_random.nextBool()) {
+          final t1 = (_random.nextInt(5) + 1) * 10;
+          final t2 = (_random.nextInt(4) + 1) * 10;
+          a = t1;
+          b = t2;
+          op = '+';
+          ans = a + b;
+        } else {
+          final t1 = (_random.nextInt(5) + 4) * 10;
+          final t2 = (_random.nextInt(3) + 1) * 10;
+          a = t1;
+          b = t2;
+          op = '-';
+          ans = a - b;
+        }
+      } else {
+        final limit = difficulty == QuestionDifficulty.easy ? 10 : 18;
+        if (_random.nextBool()) {
+          a = _random.nextInt(limit - 2) + 1;
+          b = _random.nextInt(limit - a) + 1;
+          op = '+';
+          ans = a + b;
+        } else {
+          a = _random.nextInt(limit - 2) + 3;
+          b = _random.nextInt(a - 1) + 1;
+          op = '-';
+          ans = a - b;
+        }
+      }
+      return Question(
+        id: 'dyn_fill_g1_${ts}_$seedIndex',
+        grade: 1,
+        textbookCode: profile.textbook.code,
+        week: profile.currentWeek,
+        subject: 'Toán - Tự điền',
+        difficulty: difficulty,
+        type: 'fill_number',
+        prompt: 'Dùng bàn phím điền kết quả: $a $op $b = ?',
+        audioText: 'Bé hãy tính và bấm số kết quả của $a ${op == '+' ? 'cộng' : 'trừ'} $b nhé!',
+        visualEmoji: '$a  $op  $b  =  ?',
+        options: [ans.toString()],
+        correctIndex: 0,
+        hintText: 'Bé tính cẩn thận nhé: $a $op $b = $ans!',
+      );
+    }
+
+    // 5: Toán lời văn tự động đa chủ đề
+    if (mode == 5) {
+      const stories = [
+        ('🐦', 'Trên cây có', 'con chim, bay tới thêm', 'con chim nữa. Hỏi có tất cả mấy con chim?', true),
+        ('🖍️', 'Trong hộp có', 'bút màu, mẹ mua thêm', 'bút màu nữa. Hỏi có tất cả mấy cái bút?', true),
+        ('🍎', 'Trên đĩa có', 'quả táo, bé ăn hết', 'quả táo. Hỏi trên đĩa còn lại mấy quả táo?', false),
+        ('🚗', 'Trong sân có', 'ô tô đồ chơi, bạn mượn', 'chiếc. Hỏi trong sân còn lại mấy chiếc?', false),
+        ('🌸', 'Trong vườn nở', 'bông hoa, sáng nay nở thêm', 'bông nữa. Có tất cả mấy bông hoa?', true),
+        ('🔮', 'Bé có', 'viên bi, bé tặng bạn', 'viên bi. Hỏi bé còn lại mấy viên bi?', false),
+      ];
+      final st = stories[_random.nextInt(stories.length)];
+      final isAdd = st.$5;
+      final limit = difficulty == QuestionDifficulty.easy ? 10 : 16;
+      late int a, b, ans;
+      if (isAdd) {
+        a = _random.nextInt(limit - 3) + 2;
+        b = _random.nextInt(limit - a) + 1;
+        ans = a + b;
+      } else {
+        a = _random.nextInt(limit - 4) + 5;
+        b = _random.nextInt(a - 1) + 1;
+        ans = a - b;
+      }
+      return _buildNumericChoiceQuestion(
+        id: 'dyn_mc_g1story_${ts}_$seedIndex',
+        grade: 1,
+        textbook: profile.textbook.code,
+        week: profile.currentWeek,
+        difficulty: difficulty,
+        type: 'multiple_choice',
+        prompt: '${st.$2} $a ${st.$3} $b ${st.$4}',
+        audioText: '${st.$2} $a ${st.$3} $b ${st.$4}',
+        visualEmoji: st.$1,
+        answer: ans,
+        hintText: isAdd
+            ? 'Thêm vào là phép cộng: $a + $b = $ans!'
+            : 'Bớt đi là phép trừ: $a - $b = $ans!',
+        minOption: 1,
+        maxOption: 20,
+      );
+    }
+
+    // 6: Xem đồng hồ đúng giờ (1 giờ .. 12 giờ)
+    if (mode == 6) {
+      final hour = _random.nextInt(12) + 1;
+      const clockIcons = [
+        '🕛', '🕐', '🕑', '🕒', '🕓', '🕔',
+        '🕕', '🕖', '🕗', '🕘', '🕙', '🕚',
+      ];
+      final icon = clockIcons[hour % 12];
+      final optionsHours = <int>{hour};
+      while (optionsHours.length < 4) {
+        optionsHours.add(_random.nextInt(12) + 1);
+      }
+      final optList = optionsHours.map((h) => '$h giờ').toList()..shuffle(_random);
+      final correctIdx = optList.indexOf('$hour giờ');
+      return Question(
+        id: 'dyn_mc_g1clock_${ts}_$seedIndex',
+        grade: 1,
+        textbookCode: profile.textbook.code,
+        week: profile.currentWeek,
+        subject: 'Toán - Xem giờ',
+        difficulty: difficulty,
+        type: 'multiple_choice',
+        prompt: 'Kim ngắn chỉ số $hour, kim dài chỉ số 12. Đồng hồ đang chỉ mấy giờ?',
+        audioText: 'Kim ngắn chỉ số $hour, kim dài chỉ số 12. Lúc này là mấy giờ?',
+        visualEmoji: icon,
+        options: optList,
+        correctIndex: correctIdx,
+        hintText: 'Kim dài chỉ số 12 là giờ đúng, kim ngắn chỉ số $hour nên là $hour giờ!',
+      );
+    }
+
+    // 7: Cấu tạo số Chục & Đơn vị (11..99)
+    if (mode == 7) {
+      final tens = _random.nextInt(8) + 1;
+      final ones = _random.nextInt(9) + 1;
+      final number = tens * 10 + ones;
+      return _buildNumericChoiceQuestion(
+        id: 'dyn_mc_g1place_${ts}_$seedIndex',
+        grade: 1,
+        textbook: profile.textbook.code,
+        week: profile.currentWeek,
+        difficulty: difficulty,
+        type: 'multiple_choice',
+        prompt: 'Số gồm $tens chục và $ones đơn vị là số nào?',
+        audioText: 'Số gồm $tens chục và $ones đơn vị viết là số nào?',
+        visualEmoji: '🔟x$tens  ➕  1️⃣x$ones',
+        answer: number,
+        hintText: 'Hàng chục đứng trước ($tens), hàng đơn vị đứng sau ($ones) ghép thành số $number!',
+        minOption: 10,
+        maxOption: 99,
+      );
+    }
+
+    // 8: Số liền trước / Số liền sau (2..99)
+    if (mode == 8) {
+      final askNext = _random.nextBool();
+      final maxBase = difficulty == QuestionDifficulty.easy ? 20 : 90;
+      final base = _random.nextInt(maxBase - 2) + 2;
+      final ans = askNext ? base + 1 : base - 1;
+      return _buildNumericChoiceQuestion(
+        id: 'dyn_mc_g1adj_${ts}_$seedIndex',
+        grade: 1,
+        textbook: profile.textbook.code,
+        week: profile.currentWeek,
+        difficulty: difficulty,
+        type: 'multiple_choice',
+        prompt: askNext
+            ? 'Số liền SAU của số $base là số nào?'
+            : 'Số liền TRƯỚC của số $base là số nào?',
+        audioText: askNext
+            ? 'Số đứng liền ngay sau số $base là số nào?'
+            : 'Số đứng liền ngay trước số $base là số nào?',
+        visualEmoji: askNext ? '$base ➡️ ⬜' : '⬜ ➡️ $base',
+        answer: ans,
+        hintText: askNext
+            ? 'Số liền sau thì lấy $base + 1 = $ans!'
+            : 'Số liền trước thì lấy $base - 1 = $ans!',
+        minOption: 1,
+        maxOption: 99,
+      );
+    }
+
+    // 9: Tính nhẩm cộng/trừ hoặc dãy 2 phép tính nhẹ
+    if (difficulty != QuestionDifficulty.easy && _random.nextBool()) {
+      final a = _random.nextInt(5) + 2;
+      final b = _random.nextInt(5) + 1;
+      final c = _random.nextInt(4) + 1;
+      final ans = a + b + c;
+      return _buildNumericChoiceQuestion(
+        id: 'dyn_mc_g1chain_${ts}_$seedIndex',
+        grade: 1,
+        textbook: profile.textbook.code,
+        week: profile.currentWeek,
+        difficulty: difficulty,
+        type: 'multiple_choice',
+        prompt: 'Tính từ trái sang phải: $a + $b + $c = ?',
+        audioText: 'Bé hãy tính nhẩm $a cộng $b rồi cộng tiếp $c bằng bao nhiêu?',
+        visualEmoji: '$a  +  $b  +  $c  =  ?',
+        answer: ans,
+        hintText: 'Lấy $a + $b = ${a + b}, rồi cộng tiếp $c sẽ bằng $ans!',
+        minOption: 2,
+        maxOption: 18,
+      );
+    }
+
+    final limit = difficulty == QuestionDifficulty.easy ? 10 : 18;
+    final isAdd = _random.nextBool();
+    late int a, b, ans;
+    late String op;
+    if (isAdd) {
+      a = _random.nextInt(limit - 2) + 1;
+      b = _random.nextInt(limit - a) + 1;
+      op = '+';
+      ans = a + b;
+    } else {
+      a = _random.nextInt(limit - 2) + 3;
+      b = _random.nextInt(a - 1) + 1;
+      op = '-';
+      ans = a - b;
+    }
+    return _buildNumericChoiceQuestion(
+      id: 'dyn_mc_g1_${ts}_$seedIndex',
+      grade: 1,
+      textbook: profile.textbook.code,
+      week: profile.currentWeek,
+      difficulty: difficulty,
+      type: 'multiple_choice',
+      prompt: 'Tính nhanh: $a $op $b = ?',
+      audioText: 'Tính nhanh: $a ${op == '+' ? 'cộng' : 'trừ'} $b bằng bao nhiêu?',
+      visualEmoji: '$a  $op  $b  =  ?',
+      answer: ans,
+      hintText: 'Thử nhẩm lại phép tính $a $op $b nhé!',
+      minOption: 0,
+      maxOption: 20,
     );
   }
 
