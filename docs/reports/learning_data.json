@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-06T22:36:21.321030",
+  "updatedAt": "2026-12-06T22:38:37.481544",
   "deviceMonitors": [
     {
       "deviceKey": "Will_OPPO_CPH2781",
@@ -11,8 +11,8 @@
       "deviceModel": "CPH2781",
       "osVersion": "Android 16 (SDK 36)",
       "currentApp": "LockWill",
-      "lastSeenAt": "2026-12-06T22:36:20",
-      "remainingSeconds": 900,
+      "lastSeenAt": "2026-12-06T22:38:35",
+      "remainingSeconds": 1800,
       "apps": [
         {
           "packageName": "com.facebook.katana",
@@ -101,9 +101,9 @@
         {
           "packageName": "com.lockwill.app",
           "appName": "LockWill",
-          "seconds": 256,
+          "seconds": 346,
           "isBlockedApp": false,
-          "lastUsedAt": "2026-12-06T22:36:20"
+          "lastUsedAt": "2026-12-06T22:38:35"
         },
         {
           "packageName": "com.facebook.orca",
@@ -243,6 +243,178 @@
     }
   ],
   "sessions": [
+    {
+      "id": "sess_1796571516640",
+      "timestamp": "2026-12-06T22:38:36.640530",
+      "childName": "Will",
+      "age": 6,
+      "grade": 1,
+      "textbook": "Kết nối tri thức với cuộc sống",
+      "location": "Cam Ranh, Khánh Hoà",
+      "deviceBrand": "OPPO",
+      "deviceModel": "CPH2781",
+      "osVersion": "Android 16 (SDK 36)",
+      "totalQuestions": 17,
+      "firstTryCorrect": 17,
+      "wrongAttempts": 0,
+      "rewardMinutes": 15,
+      "subjectBreakdown": {
+        "Toán": {
+          "correct": 6,
+          "wrong": 0
+        },
+        "Tiếng Việt": {
+          "correct": 4,
+          "wrong": 0
+        },
+        "Tiếng Anh Lớp 1": {
+          "correct": 3,
+          "wrong": 0
+        },
+        "Tự nhiên & Xã hội": {
+          "correct": 2,
+          "wrong": 0
+        },
+        "Đố vui Lớp 1": {
+          "correct": 2,
+          "wrong": 0
+        }
+      },
+      "appUsageSnapshot": {
+        "date": "2026-12-06",
+        "remainingSeconds": 1800,
+        "currentApp": "LockWill",
+        "currentAppUpdatedAt": "2026-12-06T22:38:35",
+        "apps": [
+          {
+            "packageName": "com.facebook.katana",
+            "appName": "Facebook",
+            "seconds": 7477,
+            "isBlockedApp": false,
+            "lastUsedAt": "2026-12-06T22:30:38"
+          },
+          {
+            "packageName": "com.android.launcher",
+            "appName": "Trình khởi tạo hệ thống",
+            "seconds": 433,
+            "isBlockedApp": false,
+            "lastUsedAt": "2026-12-06T22:33:30"
+          },
+          {
+            "packageName": "com.zing.zalo",
+            "appName": "Zalo",
+            "seconds": 437,
+            "isBlockedApp": false,
+            "lastUsedAt": "2026-12-06T22:27:25"
+          },
+          {
+            "packageName": "com.google.android.apps.maps",
+            "appName": "Maps",
+            "seconds": 608,
+            "isBlockedApp": false,
+            "lastUsedAt": "2026-12-06T16:42:23"
+          },
+          {
+            "packageName": "com.oppo.quicksearchbox",
+            "appName": "Tìm kiếm toàn cầu",
+            "seconds": 43,
+            "isBlockedApp": false,
+            "lastUsedAt": "2026-12-06T11:50:11"
+          },
+          {
+            "packageName": "com.android.incallui",
+            "appName": "Điện thoại",
+            "seconds": 14,
+            "isBlockedApp": false,
+            "lastUsedAt": "2026-12-06T12:03:42"
+          },
+          {
+            "packageName": "com.android.mms",
+            "appName": "Tin nhắn",
+            "seconds": 33,
+            "isBlockedApp": false,
+            "lastUsedAt": "2026-12-06T16:43:17"
+          },
+          {
+            "packageName": "com.tpb.mb.gprsandroid",
+            "appName": "TPBank Mobile",
+            "seconds": 98,
+            "isBlockedApp": false,
+            "lastUsedAt": "2026-12-06T14:49:39"
+          },
+          {
+            "packageName": "com.android.chrome",
+            "appName": "Chrome",
+            "seconds": 243,
+            "isBlockedApp": false,
+            "lastUsedAt": "2026-12-06T20:26:17"
+          },
+          {
+            "packageName": "com.vexere.vexere",
+            "appName": "Vexere",
+            "seconds": 276,
+            "isBlockedApp": false,
+            "lastUsedAt": "2026-12-06T19:18:39"
+          },
+          {
+            "packageName": "com.oplus.member",
+            "appName": "OPPO của tôi",
+            "seconds": 20,
+            "isBlockedApp": false,
+            "lastUsedAt": "2026-12-06T16:42:54"
+          },
+          {
+            "packageName": "com.shopee.vn",
+            "appName": "Shopee",
+            "seconds": 1,
+            "isBlockedApp": false,
+            "lastUsedAt": "2026-12-06T16:50:38"
+          },
+          {
+            "packageName": "com.lockwill.app",
+            "appName": "LockWill",
+            "seconds": 346,
+            "isBlockedApp": false,
+            "lastUsedAt": "2026-12-06T22:38:35"
+          },
+          {
+            "packageName": "com.facebook.orca",
+            "appName": "Messenger",
+            "seconds": 27,
+            "isBlockedApp": false,
+            "lastUsedAt": "2026-12-06T20:43:21"
+          },
+          {
+            "packageName": "com.google.android.apps.docs.editors.sheets",
+            "appName": "Trang tính",
+            "seconds": 12,
+            "isBlockedApp": false,
+            "lastUsedAt": "2026-12-06T20:43:42"
+          },
+          {
+            "packageName": "android",
+            "appName": "Hệ thống Android",
+            "seconds": 1,
+            "isBlockedApp": false,
+            "lastUsedAt": "2026-12-06T22:29:58"
+          },
+          {
+            "packageName": "com.google.android.packageinstaller",
+            "appName": "Trình cài đặt gói",
+            "seconds": 3,
+            "isBlockedApp": false,
+            "lastUsedAt": "2026-12-06T22:30:03"
+          },
+          {
+            "packageName": "com.android.vending",
+            "appName": "Cửa hàng Google Play",
+            "seconds": 11,
+            "isBlockedApp": true,
+            "lastUsedAt": "2026-12-06T22:33:39"
+          }
+        ]
+      }
+    },
     {
       "id": "sess_1796571380698",
       "timestamp": "2026-12-06T22:36:20.698013",
