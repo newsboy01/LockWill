@@ -25,6 +25,7 @@ class AnimatedOwlMascot extends StatefulWidget {
     this.skin = 'orange',
     this.costume = 'none',
     this.accessory = 'grad_cap',
+    this.vehicle = 'none',
     this.showSoapBubbles = false,
   });
 
@@ -33,6 +34,7 @@ class AnimatedOwlMascot extends StatefulWidget {
   final String skin;
   final String costume;
   final String accessory;
+  final String vehicle;
   final bool showSoapBubbles;
 
   @override
@@ -128,7 +130,7 @@ class _AnimatedOwlMascotState extends State<AnimatedOwlMascot>
             break;
         }
 
-        return SizedBox(
+        final owlWidget = SizedBox(
           width: widget.size,
           height: widget.size * 1.14,
           child: Stack(
@@ -166,6 +168,45 @@ class _AnimatedOwlMascotState extends State<AnimatedOwlMascot>
                         accessory: widget.accessory,
                         showSoapBubbles: widget.showSoapBubbles,
                       ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+
+        if (widget.vehicle == 'none' || widget.vehicle.isEmpty) {
+          return owlWidget;
+        }
+
+        final isFlying = const {
+          'airplane',
+          'fighter_jet',
+          'helicopter',
+          'rocket',
+        }.contains(widget.vehicle);
+        final vehDy = isFlying
+            ? -widget.size * 0.08 + math.sin(t * math.pi * 2) * 5
+            : math.sin(t * math.pi * 2) * 1.5;
+
+        return FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              owlWidget,
+              SizedBox(width: widget.size * 0.04),
+              Transform.translate(
+                offset: Offset(0, vehDy),
+                child: SizedBox(
+                  width: widget.size * 0.78,
+                  height: widget.size * 0.66,
+                  child: CustomPaint(
+                    painter: _Vehicle3DPainter(
+                      vehicle: widget.vehicle,
+                      phase: t,
                     ),
                   ),
                 ),
@@ -673,4 +714,287 @@ class _Owl3DPainter extends CustomPainter {
       oldDelegate.costume != costume ||
       oldDelegate.accessory != accessory ||
       oldDelegate.showSoapBubbles != showSoapBubbles;
+}
+
+class _Vehicle3DPainter extends CustomPainter {
+  _Vehicle3DPainter({required this.vehicle, required this.phase});
+
+  final String vehicle;
+  final double phase;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    final flashRed = phase < 0.5;
+
+    switch (vehicle) {
+      case 'ambulance':
+        _drawGroundShadow(canvas, w, h);
+        _drawVanBody(canvas, w, h, Colors.white, const Color(0xFFDC2626));
+        // Chữ thập đỏ
+        final cross = Paint()..color = const Color(0xFFEF4444);
+        canvas.drawRect(Rect.fromCenter(center: Offset(w * 0.36, h * 0.52), width: w * 0.16, height: h * 0.06), cross);
+        canvas.drawRect(Rect.fromCenter(center: Offset(w * 0.36, h * 0.52), width: w * 0.05, height: h * 0.20), cross);
+        _drawSiren(canvas, Offset(w * 0.48, h * 0.23), w, h, flashRed, const Color(0xFFEF4444), const Color(0xFF3B82F6));
+        _drawWheels(canvas, w, h);
+        break;
+      case 'firetruck':
+        _drawGroundShadow(canvas, w, h);
+        _drawVanBody(canvas, w, h, const Color(0xFFDC2626), const Color(0xFFFACC15));
+        // Thang cứu hỏa trắng trên nóc
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(Rect.fromLTWH(w * 0.14, h * 0.24, w * 0.52, h * 0.06), const Radius.circular(4)),
+          Paint()..color = const Color(0xFFE2E8F0),
+        );
+        _drawSiren(canvas, Offset(w * 0.68, h * 0.23), w, h, flashRed, const Color(0xFFEF4444), const Color(0xFFFACC15));
+        _drawWheels(canvas, w, h);
+        break;
+      case 'police_traffic':
+        _drawGroundShadow(canvas, w, h);
+        _drawSedanBody(canvas, w, h, Colors.white, const Color(0xFFEAB308));
+        canvas.drawRect(Rect.fromLTWH(w * 0.14, h * 0.58, w * 0.72, h * 0.06), Paint()..color = const Color(0xFFDC2626));
+        _drawSiren(canvas, Offset(w * 0.50, h * 0.30), w, h, flashRed, const Color(0xFFEF4444), const Color(0xFF2563EB));
+        _drawWheels(canvas, w, h);
+        break;
+      case 'police_criminal':
+        _drawGroundShadow(canvas, w, h);
+        _drawVanBody(canvas, w, h, const Color(0xFF1E293B), const Color(0xFF38BDF8));
+        _drawSiren(canvas, Offset(w * 0.52, h * 0.23), w, h, flashRed, const Color(0xFF3B82F6), const Color(0xFFEF4444));
+        _drawWheels(canvas, w, h);
+        break;
+      case 'army_tank':
+        _drawGroundShadow(canvas, w, h);
+        // Xích xe tăng + thân xanh quân đội + nòng pháo
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(Rect.fromLTWH(w * 0.10, h * 0.62, w * 0.78, h * 0.22), const Radius.circular(14)),
+          Paint()..color = const Color(0xFF1E293B),
+        );
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(Rect.fromLTWH(w * 0.14, h * 0.44, w * 0.68, h * 0.22), const Radius.circular(10)),
+          Paint()..color = const Color(0xFF4D7C0F),
+        );
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(Rect.fromLTWH(w * 0.28, h * 0.27, w * 0.36, h * 0.20), const Radius.circular(10)),
+          Paint()..color = const Color(0xFF3F6212),
+        );
+        canvas.drawRect(Rect.fromLTWH(w * 0.60, h * 0.33, w * 0.32, h * 0.06), Paint()..color = const Color(0xFF365314));
+        canvas.drawCircle(Offset(w * 0.46, h * 0.55), w * 0.045, Paint()..color = const Color(0xFFFACC15));
+        break;
+      case 'race_car':
+        _drawGroundShadow(canvas, w, h);
+        // Cánh gió sau & thân F1
+        canvas.drawRect(Rect.fromLTWH(w * 0.08, h * 0.42, w * 0.10, h * 0.22), Paint()..color = const Color(0xFF991B1B));
+        final f1 = Path()
+          ..moveTo(w * 0.12, h * 0.55)
+          ..lineTo(w * 0.40, h * 0.44)
+          ..lineTo(w * 0.90, h * 0.60)
+          ..lineTo(w * 0.90, h * 0.74)
+          ..lineTo(w * 0.12, h * 0.74)
+          ..close();
+        canvas.drawPath(f1, Paint()..color = const Color(0xFFEF4444));
+        canvas.drawRect(Rect.fromLTWH(w * 0.34, h * 0.56, w * 0.30, h * 0.06), Paint()..color = Colors.white);
+        _drawWheels(canvas, w, h);
+        break;
+      case 'motorbike':
+        _drawGroundShadow(canvas, w, h);
+        // Thân xe máy thể thao
+        final bike = Path()
+          ..moveTo(w * 0.20, h * 0.58)
+          ..lineTo(w * 0.44, h * 0.46)
+          ..lineTo(w * 0.68, h * 0.38)
+          ..lineTo(w * 0.76, h * 0.60)
+          ..close();
+        canvas.drawPath(bike, Paint()..color = const Color(0xFF0EA5E9));
+        canvas.drawLine(Offset(w * 0.64, h * 0.32), Offset(w * 0.74, h * 0.68), Paint()..color = const Color(0xFF334155)..strokeWidth = 5..strokeCap = StrokeCap.round);
+        _drawWheels(canvas, w, h);
+        break;
+      case 'lamborghini':
+        _drawGroundShadow(canvas, w, h);
+        // Siêu xe mũi nhọn vàng rực
+        final lambo = Path()
+          ..moveTo(w * 0.08, h * 0.68)
+          ..lineTo(w * 0.22, h * 0.46)
+          ..lineTo(w * 0.54, h * 0.42)
+          ..lineTo(w * 0.92, h * 0.62)
+          ..lineTo(w * 0.92, h * 0.74)
+          ..lineTo(w * 0.08, h * 0.74)
+          ..close();
+        canvas.drawPath(lambo, Paint()..color = const Color(0xFFFACC15));
+        final glass = Path()
+          ..moveTo(w * 0.28, h * 0.48)
+          ..lineTo(w * 0.52, h * 0.45)
+          ..lineTo(w * 0.72, h * 0.56)
+          ..lineTo(w * 0.28, h * 0.56)
+          ..close();
+        canvas.drawPath(glass, Paint()..color = const Color(0xFF0F172A));
+        _drawWheels(canvas, w, h);
+        break;
+      case 'train':
+        _drawGroundShadow(canvas, w, h);
+        final train = Path()
+          ..moveTo(w * 0.08, h * 0.36)
+          ..lineTo(w * 0.72, h * 0.36)
+          ..quadraticBezierTo(w * 0.94, h * 0.46, w * 0.92, h * 0.74)
+          ..lineTo(w * 0.08, h * 0.74)
+          ..close();
+        canvas.drawPath(train, Paint()..color = Colors.white);
+        canvas.drawRect(Rect.fromLTWH(w * 0.08, h * 0.58, w * 0.80, h * 0.07), Paint()..color = const Color(0xFF2563EB));
+        for (var i = 0; i < 3; i++) {
+          canvas.drawRRect(
+            RRect.fromRectAndRadius(Rect.fromLTWH(w * (0.14 + i * 0.18), h * 0.42, w * 0.13, h * 0.12), const Radius.circular(4)),
+            Paint()..color = const Color(0xFF38BDF8),
+          );
+        }
+        break;
+      case 'airplane':
+        // Thân máy bay chở khách + cánh + cửa sổ
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(Rect.fromLTWH(w * 0.14, h * 0.40, w * 0.74, h * 0.22), const Radius.circular(24)),
+          Paint()..color = Colors.white,
+        );
+        final tail = Path()
+          ..moveTo(w * 0.16, h * 0.42)
+          ..lineTo(w * 0.10, h * 0.20)
+          ..lineTo(w * 0.28, h * 0.42)
+          ..close();
+        canvas.drawPath(tail, Paint()..color = const Color(0xFF2563EB));
+        final wing = Path()
+          ..moveTo(w * 0.42, h * 0.54)
+          ..lineTo(w * 0.28, h * 0.78)
+          ..lineTo(w * 0.56, h * 0.54)
+          ..close();
+        canvas.drawPath(wing, Paint()..color = const Color(0xFF38BDF8));
+        for (var i = 0; i < 4; i++) {
+          canvas.drawCircle(Offset(w * (0.34 + i * 0.11), h * 0.49), w * 0.03, Paint()..color = const Color(0xFF0EA5E9));
+        }
+        break;
+      case 'fighter_jet':
+        final jet = Path()
+          ..moveTo(w * 0.08, h * 0.50)
+          ..lineTo(w * 0.50, h * 0.38)
+          ..lineTo(w * 0.92, h * 0.50)
+          ..lineTo(w * 0.52, h * 0.62)
+          ..close();
+        canvas.drawPath(jet, Paint()..color = const Color(0xFF475569));
+        final deltaWing = Path()
+          ..moveTo(w * 0.30, h * 0.48)
+          ..lineTo(w * 0.20, h * 0.20)
+          ..lineTo(w * 0.62, h * 0.46)
+          ..close();
+        canvas.drawPath(deltaWing, Paint()..color = const Color(0xFF334155));
+        canvas.drawOval(Rect.fromCenter(center: Offset(w * 0.68, h * 0.46), width: w * 0.20, height: h * 0.10), Paint()..color = const Color(0xFF38BDF8));
+        // Lửa phản lực nhấp nháy
+        canvas.drawCircle(Offset(w * 0.08, h * 0.50), w * (0.04 + phase * 0.03), Paint()..color = const Color(0xFFF97316));
+        break;
+      case 'helicopter':
+        // Cánh quạt quay trên nóc
+        final rotorW = w * (0.25 + 0.55 * (math.sin(phase * math.pi * 6).abs()));
+        canvas.drawLine(Offset(w * 0.48 - rotorW / 2, h * 0.22), Offset(w * 0.48 + rotorW / 2, h * 0.22), Paint()..color = const Color(0xFF1E293B)..strokeWidth = 4..strokeCap = StrokeCap.round);
+        canvas.drawLine(Offset(w * 0.48, h * 0.22), Offset(w * 0.48, h * 0.34), Paint()..color = const Color(0xFF1E293B)..strokeWidth = 4);
+        canvas.drawRect(Rect.fromLTWH(w * 0.12, h * 0.46, w * 0.28, h * 0.08), Paint()..color = const Color(0xFF0EA5E9));
+        canvas.drawOval(Rect.fromCenter(center: Offset(w * 0.52, h * 0.50), width: w * 0.48, height: h * 0.34), Paint()..color = const Color(0xFF0284C7));
+        canvas.drawOval(Rect.fromCenter(center: Offset(w * 0.60, h * 0.48), width: w * 0.24, height: h * 0.18), Paint()..color = const Color(0xFFBAE6FD));
+        canvas.drawLine(Offset(w * 0.34, h * 0.74), Offset(w * 0.72, h * 0.74), Paint()..color = const Color(0xFF334155)..strokeWidth = 4..strokeCap = StrokeCap.round);
+        break;
+      case 'yacht':
+        // Sóng biển xanh
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(Rect.fromLTWH(w * 0.06, h * 0.72, w * 0.88, h * 0.12), const Radius.circular(10)),
+          Paint()..color = const Color(0xFF38BDF8).withValues(alpha: 0.45),
+        );
+        // Thân du thuyền trắng-xanh
+        final hull = Path()
+          ..moveTo(w * 0.12, h * 0.56)
+          ..lineTo(w * 0.88, h * 0.52)
+          ..lineTo(w * 0.78, h * 0.74)
+          ..lineTo(w * 0.16, h * 0.74)
+          ..close();
+        canvas.drawPath(hull, Paint()..color = Colors.white);
+        canvas.drawRect(Rect.fromLTWH(w * 0.16, h * 0.64, w * 0.62, h * 0.05), Paint()..color = const Color(0xFF2563EB));
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(Rect.fromLTWH(w * 0.26, h * 0.38, w * 0.40, h * 0.18), const Radius.circular(8)),
+          Paint()..color = const Color(0xFFE0F2FE),
+        );
+        break;
+      case 'rocket':
+        // Thân tên lửa dựng đứng + lửa đuôi bập bùng
+        final flameH = h * (0.14 + 0.08 * math.sin(phase * math.pi * 6).abs());
+        final flame = Path()
+          ..moveTo(w * 0.42, h * 0.74)
+          ..lineTo(w * 0.50, h * 0.74 + flameH)
+          ..lineTo(w * 0.58, h * 0.74)
+          ..close();
+        canvas.drawPath(flame, Paint()..color = const Color(0xFFF97316));
+        final body = Path()
+          ..moveTo(w * 0.50, h * 0.10)
+          ..quadraticBezierTo(w * 0.68, h * 0.36, w * 0.62, h * 0.74)
+          ..lineTo(w * 0.38, h * 0.74)
+          ..quadraticBezierTo(w * 0.32, h * 0.36, w * 0.50, h * 0.10)
+          ..close();
+        canvas.drawPath(body, Paint()..color = Colors.white);
+        canvas.drawCircle(Offset(w * 0.50, h * 0.42), w * 0.08, Paint()..color = const Color(0xFF38BDF8));
+        canvas.drawPath(
+          Path()..moveTo(w * 0.38, h * 0.58)..lineTo(w * 0.24, h * 0.78)..lineTo(w * 0.38, h * 0.74)..close(),
+          Paint()..color = const Color(0xFFEF4444),
+        );
+        canvas.drawPath(
+          Path()..moveTo(w * 0.62, h * 0.58)..lineTo(w * 0.76, h * 0.78)..lineTo(w * 0.62, h * 0.74)..close(),
+          Paint()..color = const Color(0xFFEF4444),
+        );
+        break;
+    }
+  }
+
+  void _drawGroundShadow(Canvas canvas, double w, double h) {
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(Rect.fromLTWH(w * 0.10, h * 0.80, w * 0.80, h * 0.08), const Radius.circular(10)),
+      Paint()..color = Colors.black.withValues(alpha: 0.12),
+    );
+  }
+
+  void _drawVanBody(Canvas canvas, double w, double h, Color bodyColor, Color stripeColor) {
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(Rect.fromLTWH(w * 0.12, h * 0.28, w * 0.74, h * 0.46), const Radius.circular(14)),
+      Paint()..color = bodyColor,
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(Rect.fromLTWH(w * 0.62, h * 0.34, w * 0.18, h * 0.16), const Radius.circular(6)),
+      Paint()..color = const Color(0xFFBAE6FD),
+    );
+    canvas.drawRect(Rect.fromLTWH(w * 0.12, h * 0.60, w * 0.74, h * 0.06), Paint()..color = stripeColor);
+  }
+
+  void _drawSedanBody(Canvas canvas, double w, double h, Color bodyColor, Color stripeColor) {
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(Rect.fromLTWH(w * 0.10, h * 0.48, w * 0.80, h * 0.26), const Radius.circular(12)),
+      Paint()..color = bodyColor,
+    );
+    final cabin = Path()
+      ..moveTo(w * 0.24, h * 0.48)
+      ..lineTo(w * 0.36, h * 0.34)
+      ..lineTo(w * 0.64, h * 0.34)
+      ..lineTo(w * 0.76, h * 0.48)
+      ..close();
+    canvas.drawPath(cabin, Paint()..color = const Color(0xFFBAE6FD));
+    canvas.drawRect(Rect.fromLTWH(w * 0.10, h * 0.56, w * 0.80, h * 0.05), Paint()..color = stripeColor);
+  }
+
+  void _drawSiren(Canvas canvas, Offset center, double w, double h, bool flash, Color c1, Color c2) {
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(Rect.fromCenter(center: center, width: w * 0.14, height: h * 0.07), const Radius.circular(4)),
+      Paint()..color = flash ? c1 : c2,
+    );
+  }
+
+  void _drawWheels(Canvas canvas, double w, double h) {
+    for (final x in [w * 0.28, w * 0.72]) {
+      canvas.drawCircle(Offset(x, h * 0.76), w * 0.10, Paint()..color = const Color(0xFF1E293B));
+      canvas.drawCircle(Offset(x, h * 0.76), w * 0.05, Paint()..color = const Color(0xFFCBD5E1));
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _Vehicle3DPainter oldDelegate) =>
+      oldDelegate.vehicle != vehicle || oldDelegate.phase != phase;
 }

@@ -15,12 +15,14 @@ class QuizResultSummary {
     required this.firstTryCorrect,
     required this.wrongAttempts,
     required this.subjectBreakdown,
+    required this.questionOutcomes,
   });
 
   final int totalQuestions;
   final int firstTryCorrect;
   final int wrongAttempts;
   final Map<String, Map<String, int>> subjectBreakdown;
+  final Map<String, bool> questionOutcomes;
 }
 
 class QuizScreen extends StatefulWidget {
@@ -47,6 +49,11 @@ class QuizScreen extends StatefulWidget {
 
 class _QuizScreenState extends State<QuizScreen>
     with SingleTickerProviderStateMixin {
+  late final List<Question> _questions;
+  final Set<int> _reviewItemIndices = <int>{};
+  final Map<String, bool> _questionOutcomes = <String, bool>{};
+  int _queuedReviewCount = 0;
+
   int _currentIndex = 0;
   int _firstTryCorrect = 0;
   int _wrongAttempts = 0;
@@ -70,6 +77,7 @@ class _QuizScreenState extends State<QuizScreen>
   @override
   void initState() {
     super.initState();
+    _questions = List<Question>.from(widget.questions);
     _shakeController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 420),
@@ -84,8 +92,8 @@ class _QuizScreenState extends State<QuizScreen>
   }
 
   void _autoSpeakCurrent() {
-    if (widget.profile.isAudioFirstGrade && widget.questions.isNotEmpty) {
-      _speakQuestionWithOptions(widget.questions[_currentIndex]);
+    if (widget.profile.isAudioFirstGrade && _questions.isNotEmpty) {
+      _speakQuestionWithOptions(_questions[_currentIndex]);
     }
   }
 
@@ -103,15 +111,19 @@ class _QuizScreenState extends State<QuizScreen>
   Future<void> _onCorrectAnswer({int? selectedIndex}) async {
     if (_isTransitioning) return;
     _isTransitioning = true;
-    final question = widget.questions[_currentIndex];
+    final question = _questions[_currentIndex];
+    final isReviewItem = _reviewItemIndices.contains(_currentIndex);
     final subjectKey = question.subject.split(' - ').first;
     final stats = _subjectBreakdown.putIfAbsent(
       subjectKey,
       () => {'correct': 0, 'wrong': 0},
     );
-    if (!_missedCurrentQuestion) {
-      _firstTryCorrect++;
-      stats['correct'] = (stats['correct'] ?? 0) + 1;
+    if (!isReviewItem) {
+      if (!_missedCurrentQuestion) {
+        _firstTryCorrect++;
+        stats['correct'] = (stats['correct'] ?? 0) + 1;
+        _questionOutcomes.putIfAbsent(question.id, () => true);
+      }
     }
     _streak++;
 
@@ -124,19 +136,22 @@ class _QuizScreenState extends State<QuizScreen>
 
     await widget.audioGuide.playCorrectSound();
     if (widget.profile.isAudioFirstGrade) {
-      await widget.audioGuide.speak('Giỏi quá! Đúng rồi!');
+      await widget.audioGuide.speak(
+        isReviewItem ? 'Tuyệt vời! Con đã nhớ câu này rồi!' : 'Giỏi quá! Đúng rồi!',
+      );
     }
 
     await Future<void>.delayed(const Duration(milliseconds: 850));
     if (!mounted) return;
 
-    if (_currentIndex + 1 >= widget.questions.length) {
+    if (_currentIndex + 1 >= _questions.length) {
       widget.onCompleted(
         QuizResultSummary(
           totalQuestions: widget.questions.length,
           firstTryCorrect: _firstTryCorrect,
           wrongAttempts: _wrongAttempts,
           subjectBreakdown: _subjectBreakdown,
+          questionOutcomes: _questionOutcomes,
         ),
       );
       return;
@@ -160,14 +175,22 @@ class _QuizScreenState extends State<QuizScreen>
 
   Future<void> _onWrongAnswer({int? selectedIndex}) async {
     if (_isTransitioning || _isWrongCooldown) return;
-    final question = widget.questions[_currentIndex];
+    final question = _questions[_currentIndex];
+    final isReviewItem = _reviewItemIndices.contains(_currentIndex);
     final subjectKey = question.subject.split(' - ').first;
     final stats = _subjectBreakdown.putIfAbsent(
       subjectKey,
       () => {'correct': 0, 'wrong': 0},
     );
-    if (!_missedCurrentQuestion) {
+    if (!_missedCurrentQuestion && !isReviewItem) {
       stats['wrong'] = (stats['wrong'] ?? 0) + 1;
+      _questionOutcomes[question.id] = false;
+      // Đưa câu bé làm nhầm vào cuối lượt (tối đa 2 câu ôn) để bé làm lại và nhớ kiến thức
+      if (_queuedReviewCount < 2) {
+        _questions.add(question);
+        _reviewItemIndices.add(_questions.length - 1);
+        _queuedReviewCount++;
+      }
     }
     _missedCurrentQuestion = true;
     _wrongAttempts++;
@@ -197,7 +220,7 @@ class _QuizScreenState extends State<QuizScreen>
   }
 
   void _submitTypedNumber() {
-    final question = widget.questions[_currentIndex];
+    final question = _questions[_currentIndex];
     if (_typedNumber.isEmpty) return;
     if (_typedNumber == question.options.first) {
       _onCorrectAnswer();
@@ -242,7 +265,7 @@ class _QuizScreenState extends State<QuizScreen>
   @override
   Widget build(BuildContext context) {
     final r = ResponsiveLayout(context);
-    final question = widget.questions[_currentIndex];
+    final question = _questions[_currentIndex];
 
     return Scaffold(
       body: Container(
@@ -318,7 +341,7 @@ class _QuizScreenState extends State<QuizScreen>
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Câu ${_currentIndex + 1}/${widget.questions.length} • ${question.subject}',
+                'Câu ${_currentIndex + 1}/${_questions.length} • ${question.subject}',
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontWeight: FontWeight.w800,
@@ -329,7 +352,7 @@ class _QuizScreenState extends State<QuizScreen>
               ClipRRect(
                 borderRadius: BorderRadius.circular(10),
                 child: LinearProgressIndicator(
-                  value: (_currentIndex + 1) / widget.questions.length,
+                  value: (_currentIndex + 1) / _questions.length,
                   minHeight: 10,
                   color: const Color(0xFF2EC4B6),
                   backgroundColor: Colors.white,
@@ -393,11 +416,15 @@ class _QuizScreenState extends State<QuizScreen>
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      _badgeForType(question.type),
-                      style: const TextStyle(
+                      _reviewItemIndices.contains(_currentIndex)
+                          ? '🔄 Ôn lại câu vừa nhầm để nhớ lâu nhé!'
+                          : _badgeForType(question.type),
+                      style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w800,
-                        color: Color(0xFF1D6FA5),
+                        color: _reviewItemIndices.contains(_currentIndex)
+                            ? const Color(0xFFB45309)
+                            : const Color(0xFF1D6FA5),
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -466,6 +493,17 @@ class _QuizScreenState extends State<QuizScreen>
                     color: const Color(0xFF1F2937),
                   ),
                 ),
+                if (!_showHint && question.hintText.isNotEmpty) ...[
+                  const SizedBox(height: 6),
+                  TextButton.icon(
+                    onPressed: () {
+                      setState(() => _showHint = true);
+                      widget.audioGuide.speak('Gợi ý cho bé nè: ${question.hintText}');
+                    },
+                    icon: const Icon(Icons.lightbulb_outline_rounded, size: 18),
+                    label: const Text('Cần gợi ý? Bấm vào đây'),
+                  ),
+                ],
               ],
             ),
           ),
@@ -492,6 +530,11 @@ class _QuizScreenState extends State<QuizScreen>
                       color: const Color(0xFF7A4E00),
                     ),
                   ),
+                ),
+                IconButton(
+                  tooltip: 'Nghe lại gợi ý',
+                  onPressed: () => widget.audioGuide.speak(question.hintText),
+                  icon: const Icon(Icons.volume_up_rounded, color: Color(0xFF92400E)),
                 ),
               ],
             ),

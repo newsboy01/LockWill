@@ -33,6 +33,7 @@ abstract class DeviceLockService {
   Future<void> resetRemainingToMinutes(int minutes);
   Future<int> getRemainingUnlockSeconds();
   Future<bool> launchApp(String packageName);
+  Future<bool> openExternalUrl(String url);
   Future<List<InstalledAppInfo>> getInstalledApps();
   Future<Map<String, dynamic>> getUsageHistory();
   Future<Map<String, String>> getDeviceInfo();
@@ -218,6 +219,19 @@ class MethodChannelDeviceLockService implements DeviceLockService {
     try {
       return (await _channel.invokeMethod<bool>('launchApp', {
             'packageName': packageName,
+          })) ??
+          false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  @override
+  Future<bool> openExternalUrl(String url) async {
+    if (kIsWeb) return false;
+    try {
+      return (await _channel.invokeMethod<bool>('openExternalUrl', {
+            'url': url,
           })) ??
           false;
     } catch (_) {

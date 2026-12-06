@@ -8,9 +8,65 @@ import '../models/question.dart';
 
 class CurriculumService {
   static const _cacheKey = 'lockwill_remote_questions_cache_v1';
+  static const _masteryKey = 'lockwill_question_mastery_v1';
   List<Question>? _cachedQuestions;
   final Set<String> _askedPromptsInSession = <String>{};
   final Random _random = Random();
+
+  /// Chuẩn hóa ID câu hỏi để lưu lịch sử thông thạo (câu động gom theo dạng bài `dyn_vc`, `dyn_dd`...).
+  String _masteryKeyForId(String id) {
+    if (id.startsWith('dyn_')) {
+      final parts = id.split('_');
+      if (parts.length >= 2) return '${parts[0]}_${parts[1]}';
+    }
+    return id;
+  }
+
+  Future<Map<String, Map<String, int>>> _loadMasteryMap() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(_masteryKey);
+      if (raw == null || raw.isEmpty) return {};
+      final decoded = jsonDecode(raw) as Map<String, dynamic>;
+      return decoded.map(
+        (k, v) => MapEntry(
+          k,
+          Map<String, int>.from(
+            (v as Map).map((sk, sv) => MapEntry(sk.toString(), (sv as num).toInt())),
+          ),
+        ),
+      );
+    } catch (_) {
+      return {};
+    }
+  }
+
+  /// Cập nhật kết quả đúng/sai từng câu: câu hay trả lời đúng sẽ giảm tần suất ra lại,
+  /// câu bé từng làm sai được tăng ưu tiên xuất hiện lại để củng cố.
+  Future<void> recordQuestionOutcomes(Map<String, bool> outcomes) async {
+    if (outcomes.isEmpty) return;
+    try {
+      final mastery = await _loadMasteryMap();
+      outcomes.forEach((id, firstTryCorrect) {
+        final key = _masteryKeyForId(id);
+        final current = mastery.putIfAbsent(
+          key,
+          () => {'correctStreak': 0, 'wrongCount': 0},
+        );
+        final streak = current['correctStreak'] ?? 0;
+        final wrong = current['wrongCount'] ?? 0;
+        if (firstTryCorrect) {
+          current['correctStreak'] = streak + 1;
+          current['wrongCount'] = max(0, wrong - 1);
+        } else {
+          current['correctStreak'] = 0;
+          current['wrongCount'] = wrong + 1;
+        }
+      });
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_masteryKey, jsonEncode(mastery));
+    } catch (_) {}
+  }
 
   /// Tự động tải ngân hàng câu hỏi mới nhất từ GitHub (không cần cài lại APK).
   Future<int> syncQuestionsFromGitHub(String repo) async {
@@ -74,17 +130,49 @@ class CurriculumService {
     _cachedQuestions ??= await _loadFromAssets();
     final all = _cachedQuestions!;
     final mode = profile.subjectMode;
+    final mastery = await _loadMasteryMap();
 
-    // Lọc câu tĩnh cùng lớp + đúng chủ đề phụ huynh chọn (chưa hỏi trong ngày).
+    // Lọc câu tĩnh cùng lớp + đúng chủ đề phụ huynh chọn.
     final sameGradeAndTopic = all
         .where((q) =>
             q.grade == profile.grade && _matchesSubjectMode(q, mode))
         .toList();
 
-    final unseenStatic = sameGradeAndTopic
-        .where((q) => !_askedPromptsInSession.contains(q.prompt))
-        .toList()
-      ..shuffle(_random);
+    // Phân 3 nhóm ưu tiên:
+    // 1. Câu bé từng làm sai (wrongCount > 0) -> ưu tiên ra lại để củng cố
+    // 2. Câu mới hoặc chưa thành thạo (correctStreak < 2)
+    // 3. Câu bé đã trả lời đúng nhiều lần (correctStreak >= 2) -> ít ra lại hơn
+    List<Question> prioritizeByMastery(List<Question> items) {
+      final needReview = <Question>[];
+      final learning = <Question>[];
+      final mastered = <Question>[];
+      for (final q in items) {
+        final stats = mastery[_masteryKeyForId(q.id)];
+        final wrong = stats?['wrongCount'] ?? 0;
+        final streak = stats?['correctStreak'] ?? 0;
+        if (wrong > 0) {
+          needReview.add(q);
+        } else if (streak >= 2) {
+          mastered.add(q);
+        } else {
+          learning.add(q);
+        }
+      }
+      needReview.shuffle(_random);
+      learning.shuffle(_random);
+      mastered.shuffle(_random);
+      // Nếu có câu đã thành thạo, thỉnh thoảng mới xen 1 phần nhỏ để ôn nhẹ
+      final cappedMastered = mastered.length > 2
+          ? mastered.take((mastered.length / 2).ceil()).toList()
+          : mastered;
+      return [...needReview, ...learning, ...cappedMastered];
+    }
+
+    final unseenStatic = prioritizeByMastery(
+      sameGradeAndTopic
+          .where((q) => !_askedPromptsInSession.contains(q.prompt))
+          .toList(),
+    );
 
     final result = <Question>[];
     final usedPrompts = <String>{};
@@ -100,12 +188,13 @@ class CurriculumService {
         usedPrompts.add(q.prompt);
         _askedPromptsInSession.add(q.prompt);
       }
-      // Nếu chủ đề đơn lẻ cần nhiều câu hơn kho chưa hỏi, lấy thêm câu khác trong cùng chủ đề (không lặp trong cùng 1 lượt)
+      // Nếu chủ đề đơn lẻ cần nhiều câu hơn kho chưa hỏi, lấy thêm câu khác trong cùng chủ đề (ưu tiên câu hay sai)
       if (result.length < count) {
-        final fallbackSameTopic = sameGradeAndTopic
-            .where((q) => !usedPrompts.contains(q.prompt))
-            .toList()
-          ..shuffle(_random);
+        final fallbackSameTopic = prioritizeByMastery(
+          sameGradeAndTopic
+              .where((q) => !usedPrompts.contains(q.prompt))
+              .toList(),
+        );
         for (final q in fallbackSameTopic) {
           if (result.length >= count) break;
           result.add(q);
@@ -126,14 +215,16 @@ class CurriculumService {
       }
     }
 
-    // Bù đủ số câu bằng bộ sinh Toán động (cho chế độ Toán hoặc Random, hoặc khi chủ đề tĩnh ít hơn số câu yêu cầu).
+    // Bù đủ số câu bằng bộ sinh Toán động (ưu tiên dạng bài bé hay sai, giảm dạng bé làm đúng nhiều).
     var guard = 0;
     while (result.length < count && guard < 120) {
       guard++;
+      final weightedMode = _pickWeightedDynamicMode(mastery, result.length + guard);
       final generated = _generateDynamicQuestion(
         profile: profile,
         difficulty: targetDifficulty,
         seedIndex: result.length + guard,
+        forcedMode: weightedMode,
       );
       if (!usedPrompts.contains(generated.prompt) &&
           !_askedPromptsInSession.contains(generated.prompt)) {
@@ -147,13 +238,38 @@ class CurriculumService {
     return result;
   }
 
+  int _pickWeightedDynamicMode(
+    Map<String, Map<String, int>> mastery,
+    int seedIndex,
+  ) {
+    const keys = ['dyn_vc', 'dyn_dd', 'dyn_cmp', 'dyn_fill', 'dyn_mc'];
+    final weights = <int>[];
+    var total = 0;
+    for (var i = 0; i < keys.length; i++) {
+      final stats = mastery[keys[i]];
+      final wrong = stats?['wrongCount'] ?? 0;
+      final streak = stats?['correctStreak'] ?? 0;
+      // Hay sai -> trọng số cao (tới 6), đúng liên tiếp -> trọng số thấp (1)
+      final w = wrong > 0 ? (3 + wrong).clamp(3, 7) : (streak >= 2 ? 1 : 3);
+      weights.add(w);
+      total += w;
+    }
+    var roll = (_random.nextInt(total) + seedIndex) % total;
+    for (var i = 0; i < weights.length; i++) {
+      if (roll < weights[i]) return i;
+      roll -= weights[i];
+    }
+    return seedIndex % 5;
+  }
+
   Question _generateDynamicQuestion({
     required ChildProfile profile,
     required QuestionDifficulty difficulty,
     required int seedIndex,
+    int? forcedMode,
   }) {
     final grade = profile.grade;
-    final mode = seedIndex % 5;
+    final mode = forcedMode ?? (seedIndex % 5);
 
     // 1. Đếm hình trực quan (Tối ưu cho Lớp 1-2)
     if (mode == 0 && grade <= 2) {

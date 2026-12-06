@@ -230,6 +230,9 @@ class _OwlHomeScreenState extends State<OwlHomeScreen> {
       case 'background':
         isOwned = _pet.ownedBackgrounds.contains(item.id);
         break;
+      case 'vehicle':
+        isOwned = _pet.ownedVehicles.contains(item.id);
+        break;
     }
 
     var nextP = _profile;
@@ -268,6 +271,11 @@ class _OwlHomeScreenState extends State<OwlHomeScreen> {
             ownedBackgrounds: [...nextPet.ownedBackgrounds, item.id],
           );
           break;
+        case 'vehicle':
+          nextPet = nextPet.copyWith(
+            ownedVehicles: [...nextPet.ownedVehicles, item.id],
+          );
+          break;
       }
       nextPet = nextPet.addXp(15);
     }
@@ -287,13 +295,18 @@ class _OwlHomeScreenState extends State<OwlHomeScreen> {
       case 'background':
         nextPet = nextPet.copyWith(background: item.id);
         break;
+      case 'vehicle':
+        nextPet = nextPet.copyWith(vehicle: item.id);
+        break;
     }
 
     await widget.audioGuide.playUnlockSound();
     await _commit(profile: nextP, pet: nextPet);
     _setTempMood(
       OwlMood.happy,
-      'Woa! Bạn Cú mặc "${item.name}" đẹp quá đi! ${item.emoji}',
+      item.category == 'vehicle'
+          ? 'Woa! Bạn Cú có "${item.name}" siêu ngầu luôn! ${item.emoji}'
+          : 'Woa! Bạn Cú mặc "${item.name}" đẹp quá đi! ${item.emoji}',
     );
   }
 
@@ -439,6 +452,7 @@ class _OwlHomeScreenState extends State<OwlHomeScreen> {
                                     skin: _pet.skin,
                                     costume: _pet.costume,
                                     accessory: _pet.accessory,
+                                    vehicle: _pet.vehicle,
                                     showSoapBubbles: _showSoapBubbles,
                                   ),
                                   if (_isLightOff)
@@ -725,6 +739,11 @@ class _OwlHomeScreenState extends State<OwlHomeScreen> {
         owned = _pet.ownedBackgrounds;
         equipped = _pet.background;
         break;
+      case 'vehicle':
+        items = PetShopCatalog.vehicles;
+        owned = _pet.ownedVehicles;
+        equipped = _pet.vehicle;
+        break;
       default:
         items = PetShopCatalog.costumes;
         owned = _pet.ownedCostumes;
@@ -739,6 +758,8 @@ class _OwlHomeScreenState extends State<OwlHomeScreen> {
           child: Row(
             children: [
               _shopCatChip('costume', '🦸 Ngoại trang'),
+              const SizedBox(width: 6),
+              _shopCatChip('vehicle', '🚗 Phương tiện'),
               const SizedBox(width: 6),
               _shopCatChip('skin', '🎨 Màu lông'),
               const SizedBox(width: 6),
@@ -792,8 +813,10 @@ class _OwlHomeScreenState extends State<OwlHomeScreen> {
                         ),
                         child: Text(
                           isEquipped
-                              ? 'Đang mặc ✓'
-                              : (isOwned ? 'Mặc ngay' : '⭐ ${item.priceStars}'),
+                              ? (item.category == 'vehicle' ? 'Đang dùng ✓' : 'Đang mặc ✓')
+                              : (isOwned
+                                  ? (item.category == 'vehicle' ? 'Lấy ra' : 'Mặc ngay')
+                                  : '⭐ ${item.priceStars}'),
                           style: const TextStyle(
                             color: Colors.white,
                             fontWeight: FontWeight.w900,

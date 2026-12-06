@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import '../../core/models/child_profile.dart';
 import '../../core/models/daily_usage_state.dart';
@@ -268,6 +269,27 @@ class _ParentDashboardScreenState extends State<ParentDashboardScreen> {
     super.dispose();
   }
 
+  String _buildParentReportUrl() {
+    final repoRaw = _githubRepoController.text.trim();
+    final parts = repoRaw.split('/');
+    if (parts.length == 2 && parts[0].isNotEmpty && parts[1].isNotEmpty) {
+      return 'https://${parts[0].toLowerCase()}.github.io/${parts[1]}/parent-report/';
+    }
+    return 'https://newsboy01.github.io/LockWill/parent-report/';
+  }
+
+  Future<void> _openParentReportWeb() async {
+    final url = _buildParentReportUrl();
+    final opened = await widget.deviceLockService.openExternalUrl(url);
+    if (!opened && mounted) {
+      await Clipboard.setData(ClipboardData(text: url));
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Đã sao chép link trang đánh giá: $url')),
+      );
+    }
+  }
+
   String _rateLabel(double rate) {
     if (rate <= 0.35) return 'Rất chậm (Phù hợp Lớp 1 mới tập nghe)';
     if (rate <= 0.48) return 'Chậm rõ ràng (Chuẩn Lớp 1–2)';
@@ -372,6 +394,59 @@ class _ParentDashboardScreenState extends State<ParentDashboardScreen> {
                         onPressed: widget.onSimulateTimeUp,
                         icon: const Icon(Icons.lock_clock_rounded),
                         label: const Text('Khóa ngay (Test hết giờ)'),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Card(
+            color: const Color(0xFFEFF6FF),
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    '📊 Trang Web Đánh Giá Học Tập của Bé',
+                    style: TextStyle(
+                      fontSize: 15.5,
+                      fontWeight: FontWeight.w800,
+                      color: Color(0xFF1E3A8A),
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    _buildParentReportUrl(),
+                    style: const TextStyle(
+                      fontSize: 12.5,
+                      color: Color(0xFF2563EB),
+                      decoration: TextDecoration.underline,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      FilledButton.icon(
+                        onPressed: _openParentReportWeb,
+                        icon: const Icon(Icons.open_in_browser_rounded),
+                        label: const Text('Mở trang Web đánh giá'),
+                      ),
+                      OutlinedButton.icon(
+                        onPressed: () async {
+                          final url = _buildParentReportUrl();
+                          await Clipboard.setData(ClipboardData(text: url));
+                          if (!context.mounted) return;
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text('Đã sao chép link: $url')),
+                          );
+                        },
+                        icon: const Icon(Icons.copy_rounded),
+                        label: const Text('Sao chép link'),
                       ),
                     ],
                   ),

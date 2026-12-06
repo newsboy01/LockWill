@@ -91,6 +91,24 @@ class PetShopCatalog {
     PetShopItem(id: 'city', category: 'background', name: 'Thành phố Anh hùng', emoji: '🏙️', priceStars: 30),
     PetShopItem(id: 'space', category: 'background', name: 'Trạm Vũ trụ', emoji: '🚀', priceStars: 40),
   ];
+
+  static const List<PetShopItem> vehicles = [
+    PetShopItem(id: 'none', category: 'vehicle', name: 'Chưa có xe', emoji: '➖', priceStars: 0),
+    PetShopItem(id: 'ambulance', category: 'vehicle', name: 'Xe Cứu thương', emoji: '🚑', priceStars: 20),
+    PetShopItem(id: 'firetruck', category: 'vehicle', name: 'Xe Cứu hỏa', emoji: '🚒', priceStars: 25),
+    PetShopItem(id: 'police_traffic', category: 'vehicle', name: 'Xe CSGT', emoji: '🚓', priceStars: 20),
+    PetShopItem(id: 'police_criminal', category: 'vehicle', name: 'Xe CS Hình sự', emoji: '🚙', priceStars: 25),
+    PetShopItem(id: 'army_tank', category: 'vehicle', name: 'Xe Quân đội', emoji: '🪖', priceStars: 30),
+    PetShopItem(id: 'race_car', category: 'vehicle', name: 'Xe Đua F1', emoji: '🏎️', priceStars: 25),
+    PetShopItem(id: 'motorbike', category: 'vehicle', name: 'Xe Gắn máy', emoji: '🏍️', priceStars: 18),
+    PetShopItem(id: 'lamborghini', category: 'vehicle', name: 'Siêu xe Lamborghini', emoji: '⚡', priceStars: 45),
+    PetShopItem(id: 'airplane', category: 'vehicle', name: 'Máy bay Chở khách', emoji: '✈️', priceStars: 35),
+    PetShopItem(id: 'fighter_jet', category: 'vehicle', name: 'Máy bay Chiến đấu', emoji: '🛩️', priceStars: 40),
+    PetShopItem(id: 'helicopter', category: 'vehicle', name: 'Trực thăng', emoji: '🚁', priceStars: 35),
+    PetShopItem(id: 'yacht', category: 'vehicle', name: 'Du thuyền', emoji: '🛥️', priceStars: 40),
+    PetShopItem(id: 'rocket', category: 'vehicle', name: 'Tên lửa Vũ trụ', emoji: '🚀', priceStars: 50),
+    PetShopItem(id: 'train', category: 'vehicle', name: 'Tàu Cao tốc', emoji: '🚅', priceStars: 30),
+  ];
 }
 
 class OwlPetState {
@@ -105,10 +123,12 @@ class OwlPetState {
     this.costume = 'none',
     this.accessory = 'grad_cap',
     this.background = 'cozy',
+    this.vehicle = 'none',
     this.ownedSkins = const ['orange'],
     this.ownedCostumes = const ['none'],
     this.ownedAccessories = const ['none', 'grad_cap'],
     this.ownedBackgrounds = const ['cozy'],
+    this.ownedVehicles = const ['none'],
     this.lastUpdatedMillis = 0,
   });
 
@@ -122,10 +142,12 @@ class OwlPetState {
   final String costume;
   final String accessory;
   final String background;
+  final String vehicle;
   final List<String> ownedSkins;
   final List<String> ownedCostumes;
   final List<String> ownedAccessories;
   final List<String> ownedBackgrounds;
+  final List<String> ownedVehicles;
   final int lastUpdatedMillis;
 
   String get titleByLevel {
@@ -173,10 +195,12 @@ class OwlPetState {
     String? costume,
     String? accessory,
     String? background,
+    String? vehicle,
     List<String>? ownedSkins,
     List<String>? ownedCostumes,
     List<String>? ownedAccessories,
     List<String>? ownedBackgrounds,
+    List<String>? ownedVehicles,
     int? lastUpdatedMillis,
   }) {
     return OwlPetState(
@@ -190,10 +214,12 @@ class OwlPetState {
       costume: costume ?? this.costume,
       accessory: accessory ?? this.accessory,
       background: background ?? this.background,
+      vehicle: vehicle ?? this.vehicle,
       ownedSkins: ownedSkins ?? this.ownedSkins,
       ownedCostumes: ownedCostumes ?? this.ownedCostumes,
       ownedAccessories: ownedAccessories ?? this.ownedAccessories,
       ownedBackgrounds: ownedBackgrounds ?? this.ownedBackgrounds,
+      ownedVehicles: ownedVehicles ?? this.ownedVehicles,
       lastUpdatedMillis: lastUpdatedMillis ?? this.lastUpdatedMillis,
     );
   }
@@ -209,10 +235,12 @@ class OwlPetState {
         'costume': costume,
         'accessory': accessory,
         'background': background,
+        'vehicle': vehicle,
         'ownedSkins': ownedSkins,
         'ownedCostumes': ownedCostumes,
         'ownedAccessories': ownedAccessories,
         'ownedBackgrounds': ownedBackgrounds,
+        'ownedVehicles': ownedVehicles,
         'lastUpdatedMillis': lastUpdatedMillis,
       };
 
@@ -228,6 +256,7 @@ class OwlPetState {
       costume: (json['costume'] as String?) ?? 'none',
       accessory: (json['accessory'] as String?) ?? 'grad_cap',
       background: (json['background'] as String?) ?? 'cozy',
+      vehicle: (json['vehicle'] as String?) ?? 'none',
       ownedSkins: List<String>.from(
         (json['ownedSkins'] as List<dynamic>?) ?? const ['orange'],
       ),
@@ -240,6 +269,9 @@ class OwlPetState {
       ),
       ownedBackgrounds: List<String>.from(
         (json['ownedBackgrounds'] as List<dynamic>?) ?? const ['cozy'],
+      ),
+      ownedVehicles: List<String>.from(
+        (json['ownedVehicles'] as List<dynamic>?) ?? const ['none'],
       ),
       lastUpdatedMillis: (json['lastUpdatedMillis'] as int?) ?? 0,
     );

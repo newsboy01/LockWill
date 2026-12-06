@@ -106,6 +106,19 @@ class MainActivity : FlutterActivity() {
                             result.success(false)
                         }
                     }
+                    "openExternalUrl" -> {
+                        val url = call.argument<String>("url") ?: ""
+                        try {
+                            val uri = Uri.parse(url)
+                            val browserIntent = Intent(Intent.ACTION_VIEW, uri).apply {
+                                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                            }
+                            startActivity(browserIntent)
+                            result.success(true)
+                        } catch (_: Exception) {
+                            result.success(false)
+                        }
+                    }
                     "getUsageHistoryJson" -> {
                         result.success(UsageMonitorService.getUsageSummaryJson(this))
                     }

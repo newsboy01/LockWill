@@ -241,6 +241,9 @@ class _LockWillHomeControllerState extends State<LockWillHomeController>
                   : challenge.rewardMinutes * 60;
             });
 
+            // Lưu lịch sử thông thạo từng câu (câu đúng nhiều giảm tần suất, câu sai tăng ưu tiên).
+            await _curriculumService.recordQuestionOutcomes(summary.questionOutcomes);
+
             // Lưu & tự đồng bộ báo cáo học tập + lịch sử sử dụng máy lên GitHub (kèm Offline Queue).
             _reportService.recordAndSyncSession(
               profile: updatedProfile,

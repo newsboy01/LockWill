@@ -101,6 +101,7 @@ class _CelebrationDialogState extends State<CelebrationDialog>
                       skin: widget.petState.skin,
                       costume: widget.petState.costume,
                       accessory: widget.petState.accessory,
+                      vehicle: widget.petState.vehicle,
                     ),
                     const SizedBox(height: 10),
                     Text(

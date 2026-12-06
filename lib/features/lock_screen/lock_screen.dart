@@ -293,6 +293,7 @@ class LockScreen extends StatelessWidget {
           skin: petState.skin,
           costume: petState.costume,
           accessory: petState.accessory,
+          vehicle: petState.vehicle,
         ),
       ),
     );
