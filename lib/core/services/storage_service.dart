@@ -78,7 +78,7 @@ class StorageService {
     if (raw == null) {
       return DailyUsageState(
         dateKey: EscalationEngine.todayKey(),
-        usedMinutes: profile.dailyBaseMinutes,
+        usedMinutes: 0,
         grantedMinutes: profile.dailyBaseMinutes,
         extensionCountToday: 0,
         totalCorrectToday: 0,

@@ -402,92 +402,161 @@ class LockScreen extends StatelessWidget {
             ),
           ),
         ],
+        const SizedBox(height: 10),
+        Wrap(
+          spacing: 6,
+          runSpacing: 6,
+          alignment: WrapAlignment.center,
+          children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+              decoration: BoxDecoration(
+                color: const Color(0xFFFEF2F2),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: const Color(0xFFFECACA)),
+              ),
+              child: Text(
+                '🔒 Đang khóa ${unlockedApps.length} ứng dụng',
+                style: TextStyle(
+                  fontSize: r.isCompactPhone ? 11.5 : 12.5,
+                  fontWeight: FontWeight.w800,
+                  color: const Color(0xFFB91C1C),
+                ),
+              ),
+            ),
+            if (profile.lockAppStore)
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFEFF6FF),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: const Color(0xFFBFDBFE)),
+                ),
+                child: Text(
+                  '🛡️ Khóa CH Play 24/7',
+                  style: TextStyle(
+                    fontSize: r.isCompactPhone ? 11.5 : 12.5,
+                    fontWeight: FontWeight.w800,
+                    color: const Color(0xFF1D4ED8),
+                  ),
+                ),
+              ),
+          ],
+        ),
       ],
     );
   }
 
   Widget _buildUnlockedAppsGrid(ResponsiveLayout r) {
-    if (unlockedApps.isEmpty) return const SizedBox.shrink();
+    if (unlockedApps.isEmpty && !profile.lockAppStore) {
+      return const SizedBox.shrink();
+    }
+    final tileWidth = r.isCompactPhone ? 68.0 : 76.0;
     return Column(
       children: [
-        Text(
-          '🔓 Bấm vào ứng dụng bên dưới để mở ngay:',
-          style: TextStyle(
-            fontWeight: FontWeight.w800,
-            fontSize: r.isCompactPhone ? 13 : 14.5,
-            color: const Color(0xFF0F766E),
+        if (unlockedApps.isNotEmpty) ...[
+          Text(
+            '🔓 ${unlockedApps.length} ứng dụng đang mở khóa — Chạm để mở:',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontWeight: FontWeight.w800,
+              fontSize: r.isCompactPhone ? 12.5 : 14,
+              color: const Color(0xFF0F766E),
+            ),
           ),
-        ),
-        const SizedBox(height: 10),
-        Wrap(
-          spacing: 10,
-          runSpacing: 10,
-          alignment: WrapAlignment.center,
-          children: unlockedApps.take(8).map((app) {
-            final meta = _iconMeta(app);
-            return InkWell(
-              borderRadius: BorderRadius.circular(18),
-              onTap: () => onLaunchApp(app.packageName),
-              child: Container(
-                width: r.isCompactPhone ? 96 : 112,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: const Color(0xFF6EE7B7), width: 2),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.05),
-                      blurRadius: 8,
-                    ),
-                  ],
-                ),
-                child: Column(
-                  children: [
-                    Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        if (app.iconBytes != null)
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(12),
-                            child: Image.memory(
-                              app.iconBytes!,
-                              width: 44,
-                              height: 44,
-                              fit: BoxFit.cover,
-                            ),
-                          )
-                        else
-                          CircleAvatar(
-                            radius: 22,
-                            backgroundColor: meta.$2.withValues(alpha: 0.14),
-                            child: Text(meta.$1,
-                                style: const TextStyle(fontSize: 20)),
-                          ),
-                        const Positioned(
-                          right: -4,
-                          bottom: -2,
-                          child: Text('🔓', style: TextStyle(fontSize: 13)),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      app.appName,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w800,
-                        fontSize: 12.5,
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            alignment: WrapAlignment.center,
+            children: unlockedApps.map((app) {
+              final meta = _iconMeta(app);
+              return InkWell(
+                borderRadius: BorderRadius.circular(16),
+                onTap: () => onLaunchApp(app.packageName),
+                child: Container(
+                  width: tileWidth,
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: const Color(0xFF6EE7B7), width: 1.5),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.04),
+                        blurRadius: 6,
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          if (app.iconBytes != null)
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(10),
+                              child: Image.memory(
+                                app.iconBytes!,
+                                width: 38,
+                                height: 38,
+                                fit: BoxFit.cover,
+                              ),
+                            )
+                          else
+                            CircleAvatar(
+                              radius: 19,
+                              backgroundColor: meta.$2.withValues(alpha: 0.14),
+                              child: Text(meta.$1,
+                                  style: const TextStyle(fontSize: 18)),
+                            ),
+                          const Positioned(
+                            right: -4,
+                            bottom: -2,
+                            child: Text('🔓', style: TextStyle(fontSize: 11)),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        app.appName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w800,
+                          fontSize: 11,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
+              );
+            }).toList(),
+          ),
+        ],
+        if (profile.lockAppStore) ...[
+          const SizedBox(height: 10),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+            decoration: BoxDecoration(
+              color: const Color(0xFFEFF6FF),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: const Color(0xFFBFDBFE)),
+            ),
+            child: const Text(
+              '🛡️ CH Play & Kho ứng dụng vẫn đang khóa 24/7',
+              style: TextStyle(
+                fontSize: 11.5,
+                fontWeight: FontWeight.w700,
+                color: Color(0xFF1E40AF),
               ),
-            );
-          }).toList(),
-        ),
+            ),
+          ),
+        ],
       ],
     );
   }

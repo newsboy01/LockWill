@@ -38,6 +38,7 @@ class _OwlHomeScreenState extends State<OwlHomeScreen> {
   bool _showSoapBubbles = false;
   int _pokeCount = 0;
   DateTime _lastPokeTime = DateTime.fromMillisecondsSinceEpoch(0);
+  DateTime _lastSwipeXpTime = DateTime.fromMillisecondsSinceEpoch(0);
   int _scrubTicks = 0;
   Timer? _sleepTimer;
   Timer? _moodResetTimer;
@@ -145,10 +146,15 @@ class _OwlHomeScreenState extends State<OwlHomeScreen> {
       return;
     }
 
-    // Vuốt đầu / Massage / Dỗ nín khóc
+    // Vuốt đầu / Massage / Dỗ nín khóc (chống farm XP vô hạn bằng cooldown 8 giây)
     final wasSad = _mood == OwlMood.crying || _mood == OwlMood.angry;
     widget.audioGuide.playCorrectSound();
-    final nextPet = _pet.copyWith(happiness: _pet.happiness + 10).addXp(4);
+    final now = DateTime.now();
+    final canGainXp = now.difference(_lastSwipeXpTime).inSeconds >= 8;
+    if (canGainXp) _lastSwipeXpTime = now;
+    final nextPet = canGainXp
+        ? _pet.copyWith(happiness: _pet.happiness + 10).addXp(4)
+        : _pet.copyWith(happiness: _pet.happiness + 6);
     _commit(pet: nextPet);
     _setTempMood(
       OwlMood.love,
@@ -208,6 +214,15 @@ class _OwlHomeScreenState extends State<OwlHomeScreen> {
     if (turnOff) {
       _sleepTimer = Timer.periodic(const Duration(seconds: 2), (_) {
         if (!mounted || !_isLightOff) return;
+        if (_pet.energy >= 100) {
+          _sleepTimer?.cancel();
+          setState(() {
+            _isLightOff = false;
+            _mood = OwlMood.happy;
+            _speechBubble = 'Ngủ đủ giấc rồi! Năng lượng đã đầy 100% ☀️';
+          });
+          return;
+        }
         _commit(pet: _pet.copyWith(energy: _pet.energy + 6));
       });
     } else {

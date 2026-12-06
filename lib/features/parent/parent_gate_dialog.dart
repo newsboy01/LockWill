@@ -26,7 +26,7 @@ class _ParentGateDialogState extends State<ParentGateDialog> {
     if (_pinController.text.trim() == widget.expectedPin) {
       Navigator.of(context).pop(true);
     } else {
-      setState(() => _error = 'Mã PIN chưa đúng (mặc định: 1234)');
+      setState(() => _error = 'Mã PIN chưa đúng, vui lòng thử lại!');
     }
   }
 

@@ -30,13 +30,17 @@ import java.util.Locale
 class UsageMonitorService : Service() {
     private val handler = Handler(Looper.getMainLooper())
     private var blockedPackages: Set<String> = emptySet()
+    private var alwaysBlockedPackages: Set<String> = emptySet()
     private var lastNotificationText: String = ""
     private var lastTickMillis: Long = System.currentTimeMillis()
     private var lastKnownForegroundPkg: String? = null
+    private var lastRecordedPkg: String? = null
+    private var lastUsageFlushMillis: Long = 0L
 
     companion object {
         const val PREFS_NAME = "lockwill_native_prefs"
         const val KEY_BLOCKED_PACKAGES = "blocked_packages"
+        const val KEY_ALWAYS_BLOCKED_PACKAGES = "always_blocked_packages"
         const val KEY_REMAINING_SECONDS = "remaining_unlock_seconds"
         const val KEY_REMAINING_DATE = "remaining_unlock_date"
         const val KEY_DAILY_BASE_MINUTES = "daily_base_minutes"
@@ -46,6 +50,14 @@ class UsageMonitorService : Service() {
         const val KEY_CURRENT_APP_TIME = "current_active_time"
         private const val CHANNEL_ID = "lockwill_monitor_channel"
         private const val NOTIFICATION_ID = 1001
+
+        private val usageLock = Any()
+        private var cachedUsageDate: String = ""
+        private var cachedUsageObj: JSONObject? = null
+        @Volatile
+        private var cachedCurrentApp: String = ""
+        @Volatile
+        private var cachedCurrentAppTime: String = ""
 
         fun todayDateStr(): String {
             return SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
@@ -83,6 +95,16 @@ class UsageMonitorService : Service() {
             return prefs.getStringSet(KEY_BLOCKED_PACKAGES, emptySet()) ?: emptySet()
         }
 
+        fun saveAlwaysBlockedPackages(context: Context, packages: List<String>) {
+            val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            prefs.edit().putStringSet(KEY_ALWAYS_BLOCKED_PACKAGES, packages.toSet()).apply()
+        }
+
+        fun loadAlwaysBlockedPackages(context: Context): Set<String> {
+            val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            return prefs.getStringSet(KEY_ALWAYS_BLOCKED_PACKAGES, emptySet()) ?: emptySet()
+        }
+
         fun grantMinutes(context: Context, minutes: Int) {
             ensureFreshDayNative(context)
             val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -118,30 +140,46 @@ class UsageMonitorService : Service() {
         fun getUsageSummaryJson(context: Context): String {
             val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             val today = todayDateStr()
-            val savedDate = prefs.getString(KEY_USAGE_DATE, "")
-            val usageObj = if (savedDate == today) {
-                try {
-                    JSONObject(prefs.getString(KEY_USAGE_LOG_JSON, "{}") ?: "{}")
-                } catch (_: Exception) {
-                    JSONObject()
+            val appsArray = JSONArray()
+            synchronized(usageLock) {
+                val usageObj = if (cachedUsageObj != null && cachedUsageDate == today) {
+                    cachedUsageObj!!
+                } else {
+                    val savedDate = prefs.getString(KEY_USAGE_DATE, "")
+                    if (savedDate == today) {
+                        try {
+                            JSONObject(prefs.getString(KEY_USAGE_LOG_JSON, "{}") ?: "{}")
+                        } catch (_: Exception) {
+                            JSONObject()
+                        }
+                    } else {
+                        JSONObject()
+                    }
                 }
-            } else {
-                JSONObject()
+                val keys = usageObj.keys()
+                while (keys.hasNext()) {
+                    val pkg = keys.next()
+                    val item = usageObj.optJSONObject(pkg) ?: continue
+                    appsArray.put(item)
+                }
             }
 
-            val appsArray = JSONArray()
-            val keys = usageObj.keys()
-            while (keys.hasNext()) {
-                val pkg = keys.next()
-                val item = usageObj.optJSONObject(pkg) ?: continue
-                appsArray.put(item)
+            val curApp = if (cachedCurrentApp.isNotEmpty()) {
+                cachedCurrentApp
+            } else {
+                prefs.getString(KEY_CURRENT_APP, "LockWill") ?: "LockWill"
+            }
+            val curTime = if (cachedCurrentAppTime.isNotEmpty()) {
+                cachedCurrentAppTime
+            } else {
+                prefs.getString(KEY_CURRENT_APP_TIME, "") ?: ""
             }
 
             val root = JSONObject().apply {
                 put("date", today)
                 put("remainingSeconds", getRemainingSeconds(context))
-                put("currentApp", prefs.getString(KEY_CURRENT_APP, "LockWill") ?: "LockWill")
-                put("currentAppUpdatedAt", prefs.getString(KEY_CURRENT_APP_TIME, "") ?: "")
+                put("currentApp", curApp)
+                put("currentAppUpdatedAt", curTime)
                 put("apps", appsArray)
             }
             return root.toString()
@@ -174,6 +212,14 @@ class UsageMonitorService : Service() {
             blockedPackages = loadBlockedPackages(this)
         }
 
+        val alwaysList = intent?.getStringArrayListExtra("alwaysBlockedPackages")
+        if (alwaysList != null) {
+            saveAlwaysBlockedPackages(this, alwaysList)
+            alwaysBlockedPackages = alwaysList.toSet()
+        } else {
+            alwaysBlockedPackages = loadAlwaysBlockedPackages(this)
+        }
+
         lastTickMillis = System.currentTimeMillis()
         updateNotificationStatus()
         handler.removeCallbacks(checkRunnable)
@@ -195,6 +241,9 @@ class UsageMonitorService : Service() {
 
         if (topPkg == packageName) {
             LockOverlayManager.hideOverlay(this)
+        } else if (alwaysBlockedPackages.contains(topPkg)) {
+            // Khóa CH Play / Kho ứng dụng 24/7 ngay cả khi bé còn giờ giải trí (không trừ giây giải trí).
+            LockOverlayManager.showBlockOverlay(this, appLabel, true)
         } else if (blockedPackages.contains(topPkg)) {
             val remaining = getRemainingSeconds(this)
             if (remaining > 0L) {
@@ -203,10 +252,10 @@ class UsageMonitorService : Service() {
                 val prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
                 prefs.edit().putLong(KEY_REMAINING_SECONDS, nextRemaining).apply()
                 if (nextRemaining <= 0L) {
-                    LockOverlayManager.showBlockOverlay(this, appLabel)
+                    LockOverlayManager.showBlockOverlay(this, appLabel, false)
                 }
             } else {
-                LockOverlayManager.showBlockOverlay(this, appLabel)
+                LockOverlayManager.showBlockOverlay(this, appLabel, false)
             }
         } else {
             LockOverlayManager.hideOverlay(this)
@@ -215,39 +264,64 @@ class UsageMonitorService : Service() {
         updateNotificationStatus()
     }
 
-    private fun recordAppUsage(pkg: String, appName: String, elapsedSec: Long) {
+    private fun flushUsageToPrefs() {
         val prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        synchronized(usageLock) {
+            val obj = cachedUsageObj ?: return
+            prefs.edit()
+                .putString(KEY_USAGE_DATE, cachedUsageDate)
+                .putString(KEY_USAGE_LOG_JSON, obj.toString())
+                .putString(KEY_CURRENT_APP, cachedCurrentApp)
+                .putString(KEY_CURRENT_APP_TIME, cachedCurrentAppTime)
+                .apply()
+        }
+    }
+
+    private fun recordAppUsage(pkg: String, appName: String, elapsedSec: Long) {
         val today = todayDateStr()
-        val savedDate = prefs.getString(KEY_USAGE_DATE, "")
-        val usageObj = if (savedDate == today) {
-            try {
-                JSONObject(prefs.getString(KEY_USAGE_LOG_JSON, "{}") ?: "{}")
-            } catch (_: Exception) {
-                JSONObject()
+        val nowMillis = System.currentTimeMillis()
+        val nowIso = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.US).format(Date(nowMillis))
+        val isBlocked = blockedPackages.contains(pkg) || alwaysBlockedPackages.contains(pkg)
+
+        synchronized(usageLock) {
+            if (cachedUsageObj == null || cachedUsageDate != today) {
+                val prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                val savedDate = prefs.getString(KEY_USAGE_DATE, "")
+                cachedUsageObj = if (savedDate == today) {
+                    try {
+                        JSONObject(prefs.getString(KEY_USAGE_LOG_JSON, "{}") ?: "{}")
+                    } catch (_: Exception) {
+                        JSONObject()
+                    }
+                } else {
+                    JSONObject()
+                }
+                cachedUsageDate = today
             }
-        } else {
-            JSONObject()
+
+            val usageObj = cachedUsageObj!!
+            val entry = usageObj.optJSONObject(pkg) ?: JSONObject().apply {
+                put("packageName", pkg)
+                put("appName", appName)
+                put("seconds", 0L)
+                put("isBlockedApp", isBlocked)
+            }
+            entry.put("appName", appName)
+            entry.put("seconds", entry.optLong("seconds", 0L) + elapsedSec)
+            entry.put("lastUsedAt", nowIso)
+            entry.put("isBlockedApp", isBlocked)
+            usageObj.put(pkg, entry)
+
+            cachedCurrentApp = appName
+            cachedCurrentAppTime = nowIso
         }
 
-        val nowIso = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.US).format(Date())
-        val entry = usageObj.optJSONObject(pkg) ?: JSONObject().apply {
-            put("packageName", pkg)
-            put("appName", appName)
-            put("seconds", 0L)
-            put("isBlockedApp", blockedPackages.contains(pkg))
+        val appSwitched = lastRecordedPkg != pkg
+        lastRecordedPkg = pkg
+        if (appSwitched || (nowMillis - lastUsageFlushMillis) >= 20_000L) {
+            lastUsageFlushMillis = nowMillis
+            flushUsageToPrefs()
         }
-        entry.put("appName", appName)
-        entry.put("seconds", entry.optLong("seconds", 0L) + elapsedSec)
-        entry.put("lastUsedAt", nowIso)
-        entry.put("isBlockedApp", blockedPackages.contains(pkg))
-        usageObj.put(pkg, entry)
-
-        prefs.edit()
-            .putString(KEY_USAGE_DATE, today)
-            .putString(KEY_USAGE_LOG_JSON, usageObj.toString())
-            .putString(KEY_CURRENT_APP, appName)
-            .putString(KEY_CURRENT_APP_TIME, nowIso)
-            .apply()
     }
 
     private fun resolveAppLabel(pkg: String): String {
@@ -337,11 +411,12 @@ class UsageMonitorService : Service() {
 
     private fun updateNotificationStatus() {
         val remSec = getRemainingSeconds(this)
+        val storeSuffix = if (alwaysBlockedPackages.isNotEmpty()) " • 🛡️ CH Play 24/7" else ""
         val text = if (remSec > 0L) {
             val mins = ((remSec + 59L) / 60L).toInt()
-            "⏳ Còn lại ~$mins phút dùng app giải trí (Bảo lưu khi tắt màn hình)"
+            "⏳ Còn lại ~$mins phút (Chỉ trừ khi mở app giải trí)$storeSuffix"
         } else {
-            "🔒 Đang khóa ${blockedPackages.size} app giải trí — Làm bài để mở thêm giờ"
+            "🔒 Đang khóa ${blockedPackages.size} app giải trí$storeSuffix"
         }
 
         if (text != lastNotificationText) {
@@ -353,6 +428,7 @@ class UsageMonitorService : Service() {
 
     override fun onDestroy() {
         handler.removeCallbacks(checkRunnable)
+        flushUsageToPrefs()
         LockOverlayManager.hideOverlay(this)
         super.onDestroy()
     }

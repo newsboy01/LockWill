@@ -24,18 +24,34 @@ import android.widget.TextView
 object LockOverlayManager {
     private val mainHandler = Handler(Looper.getMainLooper())
     private var overlayView: View? = null
+    private var currentOverlayKey: String? = null
 
     private fun Context.dp(value: Int): Int =
         (value * resources.displayMetrics.density).toInt()
 
-    fun showBlockOverlay(context: Context, blockedAppName: String) {
+    fun showBlockOverlay(
+        context: Context,
+        blockedAppName: String,
+        isPermanentLock: Boolean = false
+    ) {
         mainHandler.post {
             val appCtx = context.applicationContext
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(appCtx)) {
                 bringLockScreenToFront(appCtx)
                 return@post
             }
-            if (overlayView != null) return@post
+            val nextKey = "${isPermanentLock}_$blockedAppName"
+            if (overlayView != null) {
+                if (currentOverlayKey == nextKey) return@post
+                try {
+                    val wmOld = appCtx.getSystemService(Context.WINDOW_SERVICE) as WindowManager
+                    wmOld.removeView(overlayView)
+                } catch (_: Exception) {
+                } finally {
+                    overlayView = null
+                    currentOverlayKey = null
+                }
+            }
 
             val wm = appCtx.getSystemService(Context.WINDOW_SERVICE) as WindowManager
             val layoutType = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -85,13 +101,17 @@ object LockOverlayManager {
             }
 
             val owlEmoji = TextView(appCtx).apply {
-                text = "🦉🔒"
+                text = if (isPermanentLock) "🛡️🔒" else "🦉🔒"
                 textSize = 56f
                 gravity = Gravity.CENTER
             }
 
             val title = TextView(appCtx).apply {
-                text = "Hết giờ giải trí rồi!"
+                text = if (isPermanentLock) {
+                    "Kho ứng dụng đang được Bố/Mẹ khóa!"
+                } else {
+                    "Hết giờ giải trí rồi!"
+                }
                 textSize = 24f
                 setTypeface(null, Typeface.BOLD)
                 setTextColor(Color.parseColor("#1E293B"))
@@ -100,7 +120,11 @@ object LockOverlayManager {
             }
 
             val subtitle = TextView(appCtx).apply {
-                text = "Ứng dụng \"$blockedAppName\" đang bị LockWill khóa.\nHãy làm bài tập để nhận thêm thời gian nhé!"
+                text = if (isPermanentLock) {
+                    "\"$blockedAppName\" bị khóa 24/7 để tránh tải game hoặc chương trình lạ.\nHãy hỏi Bố/Mẹ nếu cần tải ứng dụng học tập nhé!"
+                } else {
+                    "Ứng dụng \"$blockedAppName\" đang bị LockWill khóa.\nHãy làm bài tập để nhận thêm thời gian nhé!"
+                }
                 textSize = 16f
                 setTextColor(Color.parseColor("#475569"))
                 gravity = Gravity.CENTER
@@ -108,12 +132,12 @@ object LockOverlayManager {
             }
 
             val btnBg = GradientDrawable().apply {
-                setColor(Color.parseColor("#FF8C42"))
+                setColor(Color.parseColor(if (isPermanentLock) "#2563EB" else "#FF8C42"))
                 cornerRadius = appCtx.dp(20).toFloat()
             }
 
             val unlockBtn = Button(appCtx).apply {
-                text = "Làm bài tập mở khóa ngay 🚀"
+                text = if (isPermanentLock) "Quay lại LockWill 🏠" else "Làm bài tập mở khóa ngay 🚀"
                 textSize = 17f
                 isAllCaps = false
                 setTypeface(null, Typeface.BOLD)
@@ -125,8 +149,8 @@ object LockOverlayManager {
                     LinearLayout.LayoutParams.WRAP_CONTENT
                 )
                 setOnClickListener {
-                    hideOverlay(appCtx)
                     bringLockScreenToFront(appCtx)
+                    mainHandler.postDelayed({ hideOverlay(appCtx) }, 350L)
                 }
             }
 
@@ -139,6 +163,7 @@ object LockOverlayManager {
             try {
                 wm.addView(root, params)
                 overlayView = root
+                currentOverlayKey = nextKey
             } catch (_: Exception) {
                 bringLockScreenToFront(appCtx)
             }
@@ -154,6 +179,7 @@ object LockOverlayManager {
             } catch (_: Exception) {
             } finally {
                 overlayView = null
+                currentOverlayKey = null
             }
         }
     }

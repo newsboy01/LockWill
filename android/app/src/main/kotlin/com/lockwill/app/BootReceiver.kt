@@ -12,9 +12,11 @@ class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action == Intent.ACTION_BOOT_COMPLETED) {
             val blocked = UsageMonitorService.loadBlockedPackages(context)
-            if (blocked.isNotEmpty()) {
+            val alwaysBlocked = UsageMonitorService.loadAlwaysBlockedPackages(context)
+            if (blocked.isNotEmpty() || alwaysBlocked.isNotEmpty()) {
                 val serviceIntent = Intent(context, UsageMonitorService::class.java).apply {
                     putStringArrayListExtra("blockedPackages", ArrayList(blocked))
+                    putStringArrayListExtra("alwaysBlockedPackages", ArrayList(alwaysBlocked))
                 }
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                     context.startForegroundService(serviceIntent)

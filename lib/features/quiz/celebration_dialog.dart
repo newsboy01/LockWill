@@ -126,83 +126,93 @@ class _CelebrationDialogState extends State<CelebrationDialog>
                       ],
                     ),
                     const SizedBox(height: 14),
-                    const Text(
-                      '🔓 Các ứng dụng sau đã được mở khóa:',
-                      style: TextStyle(
+                    Text(
+                      '🔓 Đã mở khóa ${widget.unlockedApps.length} ứng dụng:',
+                      style: const TextStyle(
                         fontWeight: FontWeight.w800,
-                        fontSize: 14.5,
+                        fontSize: 14,
                         color: Color(0xFF334155),
                       ),
                     ),
                     const SizedBox(height: 10),
-                    Wrap(
-                      spacing: 10,
-                      runSpacing: 10,
-                      alignment: WrapAlignment.center,
-                      children: widget.unlockedApps.take(6).map((app) {
-                        final meta = _iconMetaForApp(app);
-                        return InkWell(
-                          borderRadius: BorderRadius.circular(18),
-                          onTap: () {
-                            Navigator.of(context).pop();
-                            widget.onLaunchApp(app.packageName);
-                          },
-                          child: Container(
-                            width: 112,
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 10, vertical: 10),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(18),
-                              border: Border.all(
-                                  color: const Color(0xFF6EE7B7), width: 2),
-                            ),
-                            child: Column(
-                              children: [
-                                Stack(
-                                  clipBehavior: Clip.none,
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxHeight: 190),
+                      child: SingleChildScrollView(
+                        child: Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          alignment: WrapAlignment.center,
+                          children: widget.unlockedApps.map((app) {
+                            final meta = _iconMetaForApp(app);
+                            return InkWell(
+                              borderRadius: BorderRadius.circular(14),
+                              onTap: () {
+                                Navigator.of(context).pop();
+                                widget.onLaunchApp(app.packageName);
+                              },
+                              child: Container(
+                                width: 72,
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 6, vertical: 8),
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(14),
+                                  border: Border.all(
+                                      color: const Color(0xFF6EE7B7),
+                                      width: 1.5),
+                                ),
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    if (app.iconBytes != null)
-                                      ClipRRect(
-                                        borderRadius: BorderRadius.circular(12),
-                                        child: Image.memory(
-                                          app.iconBytes!,
-                                          width: 42,
-                                          height: 42,
-                                          fit: BoxFit.cover,
+                                    Stack(
+                                      clipBehavior: Clip.none,
+                                      children: [
+                                        if (app.iconBytes != null)
+                                          ClipRRect(
+                                            borderRadius:
+                                                BorderRadius.circular(10),
+                                            child: Image.memory(
+                                              app.iconBytes!,
+                                              width: 36,
+                                              height: 36,
+                                              fit: BoxFit.cover,
+                                            ),
+                                          )
+                                        else
+                                          CircleAvatar(
+                                            radius: 18,
+                                            backgroundColor:
+                                                meta.$2.withValues(alpha: 0.14),
+                                            child: Text(meta.$1,
+                                                style: const TextStyle(
+                                                    fontSize: 17)),
+                                          ),
+                                        const Positioned(
+                                          right: -4,
+                                          bottom: -2,
+                                          child: Text('🔓',
+                                              style: TextStyle(fontSize: 11)),
                                         ),
-                                      )
-                                    else
-                                      CircleAvatar(
-                                        radius: 20,
-                                        backgroundColor:
-                                            meta.$2.withValues(alpha: 0.14),
-                                        child: Text(meta.$1,
-                                            style: const TextStyle(fontSize: 20)),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      app.appName,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      textAlign: TextAlign.center,
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w800,
+                                        fontSize: 11,
                                       ),
-                                    const Positioned(
-                                      right: -4,
-                                      bottom: -2,
-                                      child: Text('🔓',
-                                          style: TextStyle(fontSize: 13)),
                                     ),
                                   ],
                                 ),
-                                const SizedBox(height: 6),
-                                Text(
-                                  app.appName,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.w800,
-                                    fontSize: 12.5,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        );
-                      }).toList(),
+                              ),
+                            );
+                          }).toList(),
+                        ),
+                      ),
                     ),
                     const SizedBox(height: 18),
                     Tactile3DButton(

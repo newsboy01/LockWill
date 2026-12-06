@@ -263,6 +263,16 @@ class CurriculumService {
           pickedStaticIds.add(q.id);
         }
       }
+      // Nếu vẫn chưa đủ câu (VD: chủ đề đơn lẻ ít câu), xoay vòng lại chính chủ đề đó thay vì chèn nhầm môn Toán.
+      if (result.length < count && sameGradeAndTopic.isNotEmpty) {
+        final pool = List<Question>.from(sameGradeAndTopic)..shuffle(_random);
+        var idx = 0;
+        while (result.length < count) {
+          final q = pool[idx % pool.length];
+          result.add(q);
+          idx++;
+        }
+      }
     } else {
       // Chế độ Ngẫu nhiên nhiều chủ đề HOẶC chỉ môn Toán
       final ratio = mode.toLowerCase() == 'toán'
@@ -293,33 +303,35 @@ class CurriculumService {
       }
     }
 
-    // Bù đủ số câu bằng bộ sinh Toán & Logic động (xoay vòng đa dạng dạng bài, không lặp lại các phiên trước).
-    final g1ModeBag = List<int>.generate(10, (i) => i)..shuffle(_random);
-    var g1Cursor = 0;
-    var guard = 0;
-    while (result.length < count && guard < 150) {
-      guard++;
-      final int? chosenMode;
-      if (profile.grade == 1) {
-        chosenMode = g1ModeBag[g1Cursor % g1ModeBag.length];
-        g1Cursor++;
-      } else {
-        chosenMode = _pickWeightedDynamicMode(mastery, result.length + guard);
-      }
-      final generated = _generateDynamicQuestion(
-        profile: profile,
-        difficulty: targetDifficulty,
-        seedIndex: result.length + guard,
-        forcedMode: chosenMode,
-      );
-      final allowRecentFallback = guard > 80;
-      if (!usedPrompts.contains(generated.prompt) &&
-          !_askedPromptsInSession.contains(generated.prompt) &&
-          (allowRecentFallback || !recentDynSet.contains(generated.prompt))) {
-        result.add(generated);
-        usedPrompts.add(generated.prompt);
-        _askedPromptsInSession.add(generated.prompt);
-        pickedDynPrompts.add(generated.prompt);
+    // Chỉ bù bằng bộ sinh Toán động khi ở chế độ Ngẫu nhiên/Toán HOẶC chủ đề đó chưa có câu tĩnh nào.
+    if (!isNonMathSingleTopic || sameGradeAndTopic.isEmpty) {
+      final g1ModeBag = List<int>.generate(10, (i) => i)..shuffle(_random);
+      var g1Cursor = 0;
+      var guard = 0;
+      while (result.length < count && guard < 150) {
+        guard++;
+        final int? chosenMode;
+        if (profile.grade == 1) {
+          chosenMode = g1ModeBag[g1Cursor % g1ModeBag.length];
+          g1Cursor++;
+        } else {
+          chosenMode = _pickWeightedDynamicMode(mastery, result.length + guard);
+        }
+        final generated = _generateDynamicQuestion(
+          profile: profile,
+          difficulty: targetDifficulty,
+          seedIndex: result.length + guard,
+          forcedMode: chosenMode,
+        );
+        final allowRecentFallback = guard > 80;
+        if (!usedPrompts.contains(generated.prompt) &&
+            !_askedPromptsInSession.contains(generated.prompt) &&
+            (allowRecentFallback || !recentDynSet.contains(generated.prompt))) {
+          result.add(generated);
+          usedPrompts.add(generated.prompt);
+          _askedPromptsInSession.add(generated.prompt);
+          pickedDynPrompts.add(generated.prompt);
+        }
       }
     }
 

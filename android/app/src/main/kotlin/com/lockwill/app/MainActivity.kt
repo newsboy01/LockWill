@@ -28,6 +28,8 @@ import java.net.URL
 
 class MainActivity : FlutterActivity() {
     private val channelName = "com.lockwill.app/device_lock"
+    @Volatile
+    private var cachedApps: List<Map<String, String>>? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -55,9 +57,12 @@ class MainActivity : FlutterActivity() {
                     }
                     "startMonitoring" -> {
                         val packages = call.argument<List<String>>("blockedPackages") ?: emptyList()
+                        val alwaysPackages = call.argument<List<String>>("alwaysBlockedPackages") ?: emptyList()
                         UsageMonitorService.saveBlockedPackages(this, packages)
+                        UsageMonitorService.saveAlwaysBlockedPackages(this, alwaysPackages)
                         val intent = Intent(this, UsageMonitorService::class.java).apply {
                             putStringArrayListExtra("blockedPackages", ArrayList(packages))
+                            putStringArrayListExtra("alwaysBlockedPackages", ArrayList(alwaysPackages))
                         }
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                             startForegroundService(intent)
@@ -123,7 +128,17 @@ class MainActivity : FlutterActivity() {
                         result.success(UsageMonitorService.getUsageSummaryJson(this))
                     }
                     "getInstalledApps" -> {
-                        result.success(queryLaunchableApps())
+                        val forceRefresh = call.argument<Boolean>("forceRefresh") ?: false
+                        val existing = cachedApps
+                        if (!forceRefresh && existing != null) {
+                            result.success(existing)
+                        } else {
+                            Thread {
+                                val apps = queryLaunchableApps()
+                                cachedApps = apps
+                                runOnUiThread { result.success(apps) }
+                            }.start()
+                        }
                     }
                     "getAppVersionCode" -> {
                         val pInfo = packageManager.getPackageInfo(packageName, 0)
@@ -255,7 +270,7 @@ class MainActivity : FlutterActivity() {
     }
 
     private fun drawableToBase64(drawable: Drawable): String {
-        val size = 96
+        val size = 64
         val bitmap = if (drawable is BitmapDrawable && drawable.bitmap != null) {
             Bitmap.createScaledBitmap(drawable.bitmap, size, size, true)
         } else {
@@ -266,7 +281,7 @@ class MainActivity : FlutterActivity() {
             bmp
         }
         val out = ByteArrayOutputStream()
-        bitmap.compress(Bitmap.CompressFormat.PNG, 85, out)
+        bitmap.compress(Bitmap.CompressFormat.PNG, 80, out)
         return Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP)
     }
 

@@ -25,7 +25,10 @@ abstract class DeviceLockService {
   Future<bool> isDeviceAdminActive();
   Future<void> requestDeviceAdmin();
   Future<void> requestIgnoreBatteryOptimization();
-  Future<void> startMonitoring(List<String> blockedPackages);
+  Future<void> startMonitoring(
+    List<String> blockedPackages, {
+    List<String> alwaysBlockedPackages = const [],
+  });
   Future<void> stopMonitoring();
   Future<void> lockDeviceApps();
   Future<void> unlockForMinutes(int minutes);
@@ -34,7 +37,7 @@ abstract class DeviceLockService {
   Future<int> getRemainingUnlockSeconds();
   Future<bool> launchApp(String packageName);
   Future<bool> openExternalUrl(String url);
-  Future<List<InstalledAppInfo>> getInstalledApps();
+  Future<List<InstalledAppInfo>> getInstalledApps({bool forceRefresh = false});
   Future<Map<String, dynamic>> getUsageHistory();
   Future<Map<String, String>> getDeviceInfo();
   Future<int> getAppVersionCode();
@@ -132,11 +135,15 @@ class MethodChannelDeviceLockService implements DeviceLockService {
   }
 
   @override
-  Future<void> startMonitoring(List<String> blockedPackages) async {
+  Future<void> startMonitoring(
+    List<String> blockedPackages, {
+    List<String> alwaysBlockedPackages = const [],
+  }) async {
     if (kIsWeb) return;
     try {
       await _channel.invokeMethod<void>('startMonitoring', {
         'blockedPackages': blockedPackages,
+        'alwaysBlockedPackages': alwaysBlockedPackages,
       });
     } on PlatformException {
       // Safe fallback.
@@ -240,7 +247,9 @@ class MethodChannelDeviceLockService implements DeviceLockService {
   }
 
   @override
-  Future<List<InstalledAppInfo>> getInstalledApps() async {
+  Future<List<InstalledAppInfo>> getInstalledApps({
+    bool forceRefresh = false,
+  }) async {
     if (kIsWeb) {
       return const [
         InstalledAppInfo(
@@ -251,10 +260,15 @@ class MethodChannelDeviceLockService implements DeviceLockService {
             packageName: 'com.roblox.client', appName: 'Roblox'),
         InstalledAppInfo(
             packageName: 'com.facebook.katana', appName: 'Facebook'),
+        InstalledAppInfo(
+            packageName: 'com.android.vending', appName: 'Google Play Store'),
       ];
     }
     try {
-      final raw = await _channel.invokeListMethod<dynamic>('getInstalledApps');
+      final raw = await _channel.invokeListMethod<dynamic>(
+        'getInstalledApps',
+        {'forceRefresh': forceRefresh},
+      );
       if (raw != null) {
         return raw.map((item) {
           final map = Map<String, dynamic>.from(item as Map);

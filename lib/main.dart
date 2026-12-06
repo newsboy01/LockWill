@@ -93,11 +93,27 @@ class _LockWillHomeControllerState extends State<LockWillHomeController>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed && _loaded) {
+      _checkAndHandleNewDay();
       _refreshRemainingSeconds();
       _reportService.flushPendingQueue(
         profile: _profile,
         deviceLockService: _lockService,
       );
+    }
+  }
+
+  Future<void> _checkAndHandleNewDay() async {
+    if (!_loaded) return;
+    final fresh = _escalationEngine.ensureFreshDay(_usageState, _profile);
+    if (fresh.dateKey != _usageState.dateKey) {
+      _curriculumService.resetSessionHistory();
+      await _storage.saveUsageState(fresh);
+      await _lockService.resetRemainingToMinutes(_profile.dailyBaseMinutes);
+      if (!mounted) return;
+      setState(() {
+        _usageState = fresh;
+        _remainingSeconds = _profile.dailyBaseMinutes * 60;
+      });
     }
   }
 
@@ -111,8 +127,13 @@ class _LockWillHomeControllerState extends State<LockWillHomeController>
 
     final hasPerm = await _lockService.hasRequiredPermissions();
     await _lockService.setDailyBaseMinutes(profile.dailyBaseMinutes);
-    if (hasPerm && profile.blockedPackages.isNotEmpty) {
-      await _lockService.startMonitoring(profile.blockedPackages);
+    if (hasPerm &&
+        (profile.blockedPackages.isNotEmpty ||
+            profile.effectiveAlwaysBlockedPackages.isNotEmpty)) {
+      await _lockService.startMonitoring(
+        profile.blockedPackages,
+        alwaysBlockedPackages: profile.effectiveAlwaysBlockedPackages,
+      );
     }
 
     var usage = await _storage.loadUsageState(profile);
@@ -126,7 +147,7 @@ class _LockWillHomeControllerState extends State<LockWillHomeController>
     }
 
     final rem = await _lockService.getRemainingUnlockSeconds();
-    final apps = await _resolveBlockedAppInfos(profile.blockedPackages);
+    final apps = await _resolveBlockedAppInfos(profile.blockedPackages, profile);
 
     // Tự động đẩy bù các phiên học lưu offline lên GitHub nếu đã có mạng.
     _reportService.flushPendingQueue(
@@ -147,6 +168,7 @@ class _LockWillHomeControllerState extends State<LockWillHomeController>
 
     _syncTimer?.cancel();
     _syncTimer = Timer.periodic(const Duration(seconds: 2), (_) {
+      _checkAndHandleNewDay();
       _refreshRemainingSeconds();
     });
   }
@@ -168,21 +190,34 @@ class _LockWillHomeControllerState extends State<LockWillHomeController>
   }
 
   Future<List<InstalledAppInfo>> _resolveBlockedAppInfos(
-      List<String> packages) async {
+    List<String> packages,
+    ChildProfile profile,
+  ) async {
     final installed = await _lockService.getInstalledApps();
     final byPkg = {for (final a in installed) a.packageName: a};
-    return packages.map((pkg) {
+    final storeSet = profile.lockAppStore
+        ? ChildProfile.appStorePackages.toSet()
+        : const <String>{};
+    final result = <InstalledAppInfo>[];
+    final hasRealInstalledList = !kIsWeb && installed.length > 5;
+
+    for (final pkg in packages.toSet()) {
+      if (storeSet.contains(pkg)) continue;
       final found = byPkg[pkg];
-      if (found != null) return found;
-      final fallbackName = pkg.contains('youtube')
-          ? 'YouTube'
-          : (pkg.contains('tiktok') ||
-                  pkg.contains('trill') ||
-                  pkg.contains('musically')
-              ? 'TikTok'
-              : pkg.split('.').last);
-      return InstalledAppInfo(packageName: pkg, appName: fallbackName);
-    }).toList();
+      if (found != null) {
+        result.add(found);
+      } else if (!hasRealInstalledList) {
+        final fallbackName = pkg.contains('youtube')
+            ? 'YouTube'
+            : (pkg.contains('tiktok') ||
+                    pkg.contains('trill') ||
+                    pkg.contains('musically')
+                ? 'TikTok'
+                : pkg.split('.').last);
+        result.add(InstalledAppInfo(packageName: pkg, appName: fallbackName));
+      }
+    }
+    return result;
   }
 
   Future<void> _startExtensionQuiz() async {
@@ -291,6 +326,7 @@ class _LockWillHomeControllerState extends State<LockWillHomeController>
         builder: (_) => ParentDashboardScreen(
           profile: _profile,
           usageState: _usageState,
+          remainingSeconds: _remainingSeconds,
           audioGuide: _audioGuide,
           deviceLockService: _lockService,
           onSaveProfile: (updated) async {
@@ -298,12 +334,34 @@ class _LockWillHomeControllerState extends State<LockWillHomeController>
             await _audioGuide.applyProfileSettings(updated);
             await _lockService.setDailyBaseMinutes(updated.dailyBaseMinutes);
             _curriculumService.resetSessionHistory();
-            final apps = await _resolveBlockedAppInfos(updated.blockedPackages);
+            final apps =
+                await _resolveBlockedAppInfos(updated.blockedPackages, updated);
             setState(() {
               _profile = updated;
               _unlockedApps = apps;
             });
-            await _lockService.startMonitoring(updated.blockedPackages);
+            await _lockService.startMonitoring(
+              updated.blockedPackages,
+              alwaysBlockedPackages: updated.effectiveAlwaysBlockedPackages,
+            );
+          },
+          onApplyDailyBaseNow: (mins) async {
+            final updatedProfile = _profile.copyWith(dailyBaseMinutes: mins);
+            await _storage.saveProfile(updatedProfile);
+            await _lockService.setDailyBaseMinutes(mins);
+            await _lockService.resetRemainingToMinutes(mins);
+            final updatedUsage = _usageState.copyWith(
+              grantedMinutes: mins,
+              usedMinutes: 0,
+              extensionCountToday: 0,
+            );
+            await _storage.saveUsageState(updatedUsage);
+            if (!mounted) return;
+            setState(() {
+              _profile = updatedProfile;
+              _usageState = updatedUsage;
+              _remainingSeconds = mins * 60;
+            });
           },
           onSimulateTimeUp: () async {
             await _lockService.lockDeviceApps();
@@ -371,8 +429,20 @@ class _LockWillHomeControllerState extends State<LockWillHomeController>
           await _audioGuide.applyProfileSettings(configuredProfile);
           await _lockService.setDailyBaseMinutes(configuredProfile.dailyBaseMinutes);
           _curriculumService.resetSessionHistory();
-          final apps =
-              await _resolveBlockedAppInfos(configuredProfile.blockedPackages);
+          final apps = await _resolveBlockedAppInfos(
+            configuredProfile.blockedPackages,
+            configuredProfile,
+          );
+          final hasPerm = await _lockService.hasRequiredPermissions();
+          if (hasPerm &&
+              (configuredProfile.blockedPackages.isNotEmpty ||
+                  configuredProfile.effectiveAlwaysBlockedPackages.isNotEmpty)) {
+            await _lockService.startMonitoring(
+              configuredProfile.blockedPackages,
+              alwaysBlockedPackages:
+                  configuredProfile.effectiveAlwaysBlockedPackages,
+            );
+          }
           setState(() {
             _profile = configuredProfile;
             _unlockedApps = apps;
@@ -382,7 +452,6 @@ class _LockWillHomeControllerState extends State<LockWillHomeController>
       );
     }
 
-    _usageState = _escalationEngine.ensureFreshDay(_usageState, _profile);
     final challenge = _escalationEngine.nextChallenge(_usageState, _profile);
 
     return LockScreen(

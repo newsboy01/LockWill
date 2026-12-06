@@ -87,6 +87,7 @@ class _QuizScreenState extends State<QuizScreen>
 
   @override
   void dispose() {
+    widget.audioGuide.stop();
     _shakeController.dispose();
     super.dispose();
   }
@@ -144,7 +145,9 @@ class _QuizScreenState extends State<QuizScreen>
       );
     }
 
-    await Future<void>.delayed(const Duration(milliseconds: 850));
+    await Future<void>.delayed(
+      Duration(milliseconds: widget.profile.isAudioFirstGrade ? 1450 : 900),
+    );
     if (!mounted) return;
 
     if (_currentIndex + 1 >= _questions.length) {

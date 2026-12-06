@@ -56,11 +56,27 @@ class ChildProfile {
     this.stars = 0,
     this.owlAccessory = 'grad_cap',
     this.bgmEnabled = false,
+    this.lockAppStore = true,
     this.blockedPackages = const [
       'com.google.android.youtube',
       'com.zhiliaoapp.musically',
     ],
   });
+
+  /// Danh sách gói Kho ứng dụng (CH Play, OPPO App Market, Galaxy Store, Xiaomi GetApps...)
+  /// để khóa 24/7 khi bật `lockAppStore`, ngăn trẻ tự tải game hoặc app lạ.
+  static const List<String> appStorePackages = [
+    'com.android.vending',
+    'com.heytap.market',
+    'com.oppo.market',
+    'com.sec.android.app.samsungapps',
+    'com.xiaomi.mipicks',
+    'com.bbk.appstore',
+    'com.huawei.appmarket',
+    'com.amazon.venezia',
+    'com.apkpure.aegon',
+    'com.aptoide.partners',
+  ];
 
   final String name;
   final int age; // 4..11
@@ -94,8 +110,12 @@ class ChildProfile {
   final int stars;
   final String owlAccessory; // none | grad_cap | glasses | crown
   final bool bgmEnabled;
+  final bool lockAppStore;
 
   final List<String> blockedPackages;
+
+  List<String> get effectiveAlwaysBlockedPackages =>
+      lockAppStore ? appStorePackages : const [];
 
   static const List<int> supportedAges = [4, 5, 6, 7, 8, 9, 10, 11];
   static const List<int> supportedGrades = [-1, 0, 1, 2, 3, 4, 5];
@@ -140,6 +160,7 @@ class ChildProfile {
     int? stars,
     String? owlAccessory,
     bool? bgmEnabled,
+    bool? lockAppStore,
     List<String>? blockedPackages,
   }) {
     return ChildProfile(
@@ -165,6 +186,7 @@ class ChildProfile {
       stars: stars ?? this.stars,
       owlAccessory: owlAccessory ?? this.owlAccessory,
       bgmEnabled: bgmEnabled ?? this.bgmEnabled,
+      lockAppStore: lockAppStore ?? this.lockAppStore,
       blockedPackages: blockedPackages ?? this.blockedPackages,
     );
   }
@@ -192,6 +214,7 @@ class ChildProfile {
         'stars': stars,
         'owlAccessory': owlAccessory,
         'bgmEnabled': bgmEnabled,
+        'lockAppStore': lockAppStore,
         'blockedPackages': blockedPackages,
       };
 
@@ -219,6 +242,7 @@ class ChildProfile {
       stars: (json['stars'] as int?) ?? 0,
       owlAccessory: (json['owlAccessory'] as String?) ?? 'grad_cap',
       bgmEnabled: (json['bgmEnabled'] as bool?) ?? false,
+      lockAppStore: (json['lockAppStore'] as bool?) ?? true,
       blockedPackages: List<String>.from(
         (json['blockedPackages'] as List<dynamic>?) ??
             const ['com.google.android.youtube', 'com.zhiliaoapp.musically'],

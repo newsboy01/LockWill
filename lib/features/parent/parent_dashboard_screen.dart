@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
@@ -12,9 +13,11 @@ class ParentDashboardScreen extends StatefulWidget {
     super.key,
     required this.profile,
     required this.usageState,
+    required this.remainingSeconds,
     required this.audioGuide,
     required this.deviceLockService,
     required this.onSaveProfile,
+    required this.onApplyDailyBaseNow,
     required this.onSimulateTimeUp,
     required this.onRequestPermissions,
     required this.onSyncQuestionsNow,
@@ -23,9 +26,11 @@ class ParentDashboardScreen extends StatefulWidget {
 
   final ChildProfile profile;
   final DailyUsageState usageState;
+  final int remainingSeconds;
   final AudioGuideService audioGuide;
   final DeviceLockService deviceLockService;
   final ValueChanged<ChildProfile> onSaveProfile;
+  final Future<void> Function(int minutes) onApplyDailyBaseNow;
   final VoidCallback onSimulateTimeUp;
   final VoidCallback onRequestPermissions;
   final Future<int> Function(String repo) onSyncQuestionsNow;
@@ -60,6 +65,7 @@ class _ParentDashboardScreenState extends State<ParentDashboardScreen> {
   List<VoiceOption> _availableVoices = const [];
 
   // Danh sách ứng dụng bị khóa trên máy
+  late bool _lockAppStore;
   late Set<String> _blockedPackages;
   List<InstalledAppInfo> _installedApps = const [];
   bool _hasPermissions = false;
@@ -90,7 +96,13 @@ class _ParentDashboardScreenState extends State<ParentDashboardScreen> {
     _speechPitch = widget.profile.speechPitch;
     _voiceName = widget.profile.voiceName;
     _sfxStyle = widget.profile.sfxStyle;
+    _lockAppStore = widget.profile.lockAppStore;
     _blockedPackages = widget.profile.blockedPackages.toSet();
+    if (_lockAppStore) {
+      _blockedPackages.removeWhere(
+        (p) => ChildProfile.appStorePackages.contains(p),
+      );
+    }
     _loadVoices();
     _loadDeviceAppsAndPermissions();
   }
@@ -152,32 +164,61 @@ class _ParentDashboardScreenState extends State<ParentDashboardScreen> {
   Future<void> _loadDeviceAppsAndPermissions() async {
     final perm = await widget.deviceLockService.hasRequiredPermissions();
     final admin = await widget.deviceLockService.isDeviceAdminActive();
-    final apps = await widget.deviceLockService.getInstalledApps();
+    final apps = await widget.deviceLockService.getInstalledApps(forceRefresh: true);
     if (!mounted) return;
     setState(() {
       _hasPermissions = perm;
       _isAdminActive = admin;
       _installedApps = apps;
+      if (!kIsWeb && apps.length > 5) {
+        final installedSet = apps.map((a) => a.packageName).toSet();
+        _blockedPackages.removeWhere((pkg) => !installedSet.contains(pkg));
+      }
+      if (_lockAppStore) {
+        _blockedPackages.removeWhere(
+          (p) => ChildProfile.appStorePackages.contains(p),
+        );
+      }
     });
   }
 
   Future<void> _openAppPickerDialog() async {
     var query = '';
+    var showOnlyLocked = false;
+    final storeSet = ChildProfile.appStorePackages.toSet();
+
     await showDialog<void>(
       context: context,
       builder: (ctx) {
         return StatefulBuilder(
           builder: (ctx, setModalState) {
-            final filtered = _installedApps
-                .where((a) =>
-                    a.appName.toLowerCase().contains(query.toLowerCase()) ||
-                    a.packageName.toLowerCase().contains(query.toLowerCase()))
-                .toList();
+            final lowerQuery = query.toLowerCase();
+            final filtered = _installedApps.where((a) {
+              final matchSearch = a.appName.toLowerCase().contains(lowerQuery) ||
+                  a.packageName.toLowerCase().contains(lowerQuery);
+              if (!matchSearch) return false;
+              if (showOnlyLocked) {
+                return _blockedPackages.contains(a.packageName) ||
+                    (_lockAppStore && storeSet.contains(a.packageName));
+              }
+              return true;
+            }).toList();
+
+            // Đưa các app đang khóa & kho ứng dụng lên đầu danh sách để dễ kiểm tra
+            filtered.sort((a, b) {
+              final aLocked = _blockedPackages.contains(a.packageName) ||
+                  (_lockAppStore && storeSet.contains(a.packageName));
+              final bLocked = _blockedPackages.contains(b.packageName) ||
+                  (_lockAppStore && storeSet.contains(b.packageName));
+              if (aLocked != bLocked) return aLocked ? -1 : 1;
+              return a.appName.toLowerCase().compareTo(b.appName.toLowerCase());
+            });
+
             return AlertDialog(
               title: Text('Chọn App bị khóa (${_blockedPackages.length})'),
               content: SizedBox(
                 width: double.maxFinite,
-                height: 380,
+                height: 410,
                 child: Column(
                   children: [
                     TextField(
@@ -190,50 +231,105 @@ class _ParentDashboardScreenState extends State<ParentDashboardScreen> {
                       onChanged: (v) => setModalState(() => query = v),
                     ),
                     const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        ChoiceChip(
+                          label: Text('Tất cả (${_installedApps.length})'),
+                          selected: !showOnlyLocked,
+                          onSelected: (_) =>
+                              setModalState(() => showOnlyLocked = false),
+                        ),
+                        const SizedBox(width: 8),
+                        ChoiceChip(
+                          label: Text('Đang khóa (${_blockedPackages.length})'),
+                          selected: showOnlyLocked,
+                          onSelected: (_) =>
+                              setModalState(() => showOnlyLocked = true),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
                     Expanded(
-                      child: ListView.builder(
-                        itemCount: filtered.length,
-                        itemBuilder: (_, idx) {
-                          final app = filtered[idx];
-                          final checked =
-                              _blockedPackages.contains(app.packageName);
-                          return CheckboxListTile(
-                            dense: true,
-                            value: checked,
-                            secondary: app.iconBytes != null
-                                ? ClipRRect(
-                                    borderRadius: BorderRadius.circular(8),
-                                    child: Image.memory(
-                                      app.iconBytes!,
-                                      width: 34,
-                                      height: 34,
-                                      fit: BoxFit.cover,
+                      child: filtered.isEmpty
+                          ? const Center(
+                              child: Text('Không tìm thấy ứng dụng phù hợp.'),
+                            )
+                          : ListView.builder(
+                              itemCount: filtered.length,
+                              itemBuilder: (_, idx) {
+                                final app = filtered[idx];
+                                final isStore =
+                                    storeSet.contains(app.packageName);
+                                final lockedByStoreToggle =
+                                    _lockAppStore && isStore;
+                                final checked = lockedByStoreToggle ||
+                                    _blockedPackages.contains(app.packageName);
+                                return CheckboxListTile(
+                                  dense: true,
+                                  value: checked,
+                                  secondary: app.iconBytes != null
+                                      ? ClipRRect(
+                                          borderRadius:
+                                              BorderRadius.circular(8),
+                                          child: Image.memory(
+                                            app.iconBytes!,
+                                            width: 32,
+                                            height: 32,
+                                            fit: BoxFit.cover,
+                                          ),
+                                        )
+                                      : const Icon(Icons.android_rounded),
+                                  title: Text(
+                                    app.appName,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                  subtitle: Text(
+                                    lockedByStoreToggle
+                                        ? '🛡️ Khóa 24/7 (Kho ứng dụng)'
+                                        : app.packageName,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      color: lockedByStoreToggle
+                                          ? const Color(0xFF1D4ED8)
+                                          : null,
+                                      fontWeight: lockedByStoreToggle
+                                          ? FontWeight.w700
+                                          : null,
                                     ),
-                                  )
-                                : const Icon(Icons.android_rounded),
-                            title: Text(app.appName),
-                            subtitle: Text(
-                              app.packageName,
-                              style: const TextStyle(fontSize: 11),
+                                  ),
+                                  onChanged: lockedByStoreToggle
+                                      ? null
+                                      : (v) {
+                                          setModalState(() {
+                                            if (v == true) {
+                                              _blockedPackages
+                                                  .add(app.packageName);
+                                            } else {
+                                              _blockedPackages
+                                                  .remove(app.packageName);
+                                            }
+                                          });
+                                          setState(() {});
+                                        },
+                                );
+                              },
                             ),
-                            onChanged: (v) {
-                              setModalState(() {
-                                if (v == true) {
-                                  _blockedPackages.add(app.packageName);
-                                } else {
-                                  _blockedPackages.remove(app.packageName);
-                                }
-                              });
-                              setState(() {});
-                            },
-                          );
-                        },
-                      ),
                     ),
                   ],
                 ),
               ),
               actions: [
+                if (_blockedPackages.isNotEmpty)
+                  TextButton(
+                    onPressed: () {
+                      setModalState(() => _blockedPackages.clear());
+                      setState(() {});
+                    },
+                    child: const Text('Bỏ chọn hết'),
+                  ),
                 FilledButton(
                   onPressed: () => Navigator.of(ctx).pop(),
                   child: const Text('Xong'),
@@ -260,6 +356,7 @@ class _ParentDashboardScreenState extends State<ParentDashboardScreen> {
 
   @override
   void dispose() {
+    widget.audioGuide.restoreProfileVoice();
     _nameController.dispose();
     _parentNameController.dispose();
     _pinController.dispose();
@@ -329,10 +426,19 @@ class _ParentDashboardScreenState extends State<ParentDashboardScreen> {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  Text(
-                    'Đã dùng: ${widget.usageState.usedMinutes}/${widget.usageState.grantedMinutes} phút '
-                    '• Gia hạn: ${widget.usageState.extensionCountToday} lần '
-                    '• Trả lời đúng: ${widget.usageState.totalCorrectToday} câu',
+                  Builder(
+                    builder: (_) {
+                      final remMins = (widget.remainingSeconds / 60)
+                          .ceil()
+                          .clamp(0, widget.usageState.grantedMinutes);
+                      final usedMins = (widget.usageState.grantedMinutes - remMins)
+                          .clamp(0, widget.usageState.grantedMinutes);
+                      return Text(
+                        'Còn lại: $remMins phút • Đã dùng: $usedMins/${widget.usageState.grantedMinutes} phút '
+                        '• Gia hạn: ${widget.usageState.extensionCountToday} lần '
+                        '• Đúng: ${widget.usageState.totalCorrectToday} câu',
+                      );
+                    },
                   ),
                   const SizedBox(height: 12),
                   Wrap(
@@ -397,6 +503,60 @@ class _ParentDashboardScreenState extends State<ParentDashboardScreen> {
                       ),
                     ],
                   ),
+                  const SizedBox(height: 10),
+                  SwitchListTile.adaptive(
+                    contentPadding: EdgeInsets.zero,
+                    dense: true,
+                    secondary: const Icon(
+                      Icons.store_mall_directory_rounded,
+                      color: Color(0xFF1D4ED8),
+                    ),
+                    title: const Text(
+                      '🛡️ Khóa CH Play & Kho ứng dụng (24/7)',
+                      style: TextStyle(fontWeight: FontWeight.w800),
+                    ),
+                    subtitle: const Text(
+                      'Ngăn trẻ tự tải game hoặc ứng dụng lạ ngay cả khi đang còn giờ giải trí.',
+                      style: TextStyle(fontSize: 12),
+                    ),
+                    value: _lockAppStore,
+                    onChanged: (v) {
+                      setState(() {
+                        _lockAppStore = v;
+                        if (v) {
+                          _blockedPackages.removeWhere(
+                            (p) => ChildProfile.appStorePackages.contains(p),
+                          );
+                        }
+                      });
+                    },
+                  ),
+                  if (_blockedPackages.isNotEmpty) ...[
+                    const SizedBox(height: 6),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
+                      children: _blockedPackages.map((pkg) {
+                        final matched = _installedApps
+                            .where((a) => a.packageName == pkg)
+                            .toList();
+                        final name = matched.isNotEmpty
+                            ? matched.first.appName
+                            : pkg.split('.').last;
+                        return InputChip(
+                          visualDensity: VisualDensity.compact,
+                          avatar: matched.isNotEmpty &&
+                                  matched.first.iconBytes != null
+                              ? Image.memory(matched.first.iconBytes!,
+                                  width: 18, height: 18)
+                              : const Icon(Icons.lock_rounded, size: 15),
+                          label: Text(name, style: const TextStyle(fontSize: 12)),
+                          onDeleted: () =>
+                              setState(() => _blockedPackages.remove(pkg)),
+                        );
+                      }).toList(),
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -792,6 +952,25 @@ class _ParentDashboardScreenState extends State<ParentDashboardScreen> {
             label: '$_baseMinutes phút',
             onChanged: (v) => setState(() => _baseMinutes = v.round()),
           ),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: OutlinedButton.icon(
+              onPressed: () async {
+                await widget.onApplyDailyBaseNow(_baseMinutes);
+                if (!context.mounted) return;
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      'Đã đặt lại quỹ giờ hôm nay thành $_baseMinutes phút!',
+                    ),
+                  ),
+                );
+              },
+              icon: const Icon(Icons.restart_alt_rounded, size: 18),
+              label: Text('Áp dụng quỹ $_baseMinutes phút cho hôm nay ngay'),
+            ),
+          ),
+          const SizedBox(height: 8),
           Text('Giới hạn trần tối đa mỗi ngày: $_maxMinutes phút (${(_maxMinutes / 60).toStringAsFixed(1)} giờ)'),
           Slider(
             value: _maxMinutes.toDouble().clamp(60, 480),
@@ -942,6 +1121,7 @@ class _ParentDashboardScreenState extends State<ParentDashboardScreen> {
                   githubRepo:
                       cleanRepo.isEmpty ? 'newsboy01/LockWill' : cleanRepo,
                   githubToken: _githubTokenController.text.trim(),
+                  lockAppStore: _lockAppStore,
                   blockedPackages: _blockedPackages.toList(),
                 ),
               );

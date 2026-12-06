@@ -21,6 +21,7 @@ class AudioGuideService {
   final AudioPlayer _bgmPlayer = AudioPlayer();
 
   bool _initialized = false;
+  bool _needsVoiceRestore = false;
   bool isMuted = false;
   bool bgmEnabled = false;
   double _speechRate = 0.45;
@@ -36,14 +37,7 @@ class AudioGuideService {
     _initialized = true;
   }
 
-  /// Đồng bộ cài đặt giọng đọc từ hồ sơ phụ huynh đã chỉnh.
-  Future<void> applyProfileSettings(ChildProfile profile) async {
-    _speechRate = profile.speechRate.clamp(0.25, 0.75);
-    _speechPitch = profile.speechPitch.clamp(0.8, 1.3);
-    _voiceName = profile.voiceName;
-    _sfxStyle = profile.sfxStyle;
-
-    await init();
+  Future<void> _applyCurrentVoice() async {
     await _tts.setLanguage('vi-VN');
     await _tts.setSpeechRate(_speechRate);
     await _tts.setPitch(_speechPitch);
@@ -55,6 +49,25 @@ class AudioGuideService {
         // Fallback giữ nguyên giọng vi-VN mặc định của thiết bị.
       }
     }
+    _needsVoiceRestore = false;
+  }
+
+  /// Khôi phục giọng đọc của hồ sơ (tránh bị giữ tốc độ/giọng thử nghiệm khi phụ huynh không lưu).
+  Future<void> restoreProfileVoice() async {
+    if (!_needsVoiceRestore) return;
+    await init();
+    await _applyCurrentVoice();
+  }
+
+  /// Đồng bộ cài đặt giọng đọc từ hồ sơ phụ huynh đã chỉnh.
+  Future<void> applyProfileSettings(ChildProfile profile) async {
+    _speechRate = profile.speechRate.clamp(0.25, 0.75);
+    _speechPitch = profile.speechPitch.clamp(0.8, 1.3);
+    _voiceName = profile.voiceName;
+    _sfxStyle = profile.sfxStyle;
+
+    await init();
+    await _applyCurrentVoice();
   }
 
   /// Lấy danh sách giọng tiếng Việt có sẵn trên điện thoại / trình duyệt.
@@ -88,6 +101,9 @@ class AudioGuideService {
   Future<void> speak(String text) async {
     if (isMuted || text.trim().isEmpty) return;
     await init();
+    if (_needsVoiceRestore) {
+      await _applyCurrentVoice();
+    }
     await _tts.stop();
     await _tts.speak(text);
   }
@@ -99,6 +115,7 @@ class AudioGuideService {
     required String sampleText,
   }) async {
     await init();
+    _needsVoiceRestore = true;
     await _tts.stop();
     await _tts.setLanguage('vi-VN');
     await _tts.setSpeechRate(rate.clamp(0.25, 0.75));
