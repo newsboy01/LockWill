@@ -1,6 +1,105 @@
 {
-  "updatedAt": "2026-11-27T13:28:37.754285",
+  "updatedAt": "2026-12-06T20:28:39.636062",
   "deviceMonitors": [
+    {
+      "deviceKey": "Will_vivo_V2109",
+      "childName": "Will",
+      "age": 6,
+      "grade": 1,
+      "location": "Cam Ranh",
+      "deviceBrand": "vivo",
+      "deviceModel": "V2109",
+      "osVersion": "Android 13 (SDK 33)",
+      "currentApp": "LockWill",
+      "lastSeenAt": "2026-12-06T20:28:38",
+      "remainingSeconds": 721,
+      "apps": [
+        {
+          "packageName": "com.lockwill.app",
+          "appName": "LockWill",
+          "seconds": 1168,
+          "isBlockedApp": false,
+          "lastUsedAt": "2026-12-06T20:28:38"
+        },
+        {
+          "packageName": "com.android.launcher3",
+          "appName": "Màn hình chính hệ thống",
+          "seconds": 274,
+          "isBlockedApp": false,
+          "lastUsedAt": "2026-12-06T20:28:17"
+        },
+        {
+          "packageName": "com.google.android.youtube",
+          "appName": "YouTube",
+          "seconds": 3908,
+          "isBlockedApp": true,
+          "lastUsedAt": "2026-12-06T20:27:15"
+        },
+        {
+          "packageName": "com.vivo.magazine",
+          "appName": "Dịch vụ áp phích màn hình khóa",
+          "seconds": 7,
+          "isBlockedApp": false,
+          "lastUsedAt": "2026-12-06T11:07:16"
+        },
+        {
+          "packageName": "com.candyroom.clubcraft",
+          "appName": "Party Craft",
+          "seconds": 3186,
+          "isBlockedApp": true,
+          "lastUsedAt": "2026-12-06T20:24:06"
+        },
+        {
+          "packageName": "com.google.android.googlequicksearchbox",
+          "appName": "Google",
+          "seconds": 3,
+          "isBlockedApp": false,
+          "lastUsedAt": "2026-12-06T12:25:27"
+        },
+        {
+          "packageName": "com.android.settings",
+          "appName": "Cài đặt",
+          "seconds": 3,
+          "isBlockedApp": false,
+          "lastUsedAt": "2026-12-06T17:38:55"
+        },
+        {
+          "packageName": "com.cagames.racing.real.speed.cars.drive",
+          "appName": "Car Real Simulator",
+          "seconds": 140,
+          "isBlockedApp": false,
+          "lastUsedAt": "2026-12-06T18:20:28"
+        },
+        {
+          "packageName": "com.vivo.appstore",
+          "appName": "V-Appstore",
+          "seconds": 2,
+          "isBlockedApp": false,
+          "lastUsedAt": "2026-12-06T18:19:54"
+        },
+        {
+          "packageName": "com.android.vending",
+          "appName": "Cửa hàng Google Play",
+          "seconds": 18,
+          "isBlockedApp": false,
+          "lastUsedAt": "2026-12-06T20:15:03"
+        },
+        {
+          "packageName": "com.facebook.orca",
+          "appName": "Messenger",
+          "seconds": 7,
+          "isBlockedApp": false,
+          "lastUsedAt": "2026-12-06T20:28:15"
+        },
+        {
+          "packageName": "com.facebook.katana",
+          "appName": "Facebook",
+          "seconds": 2,
+          "isBlockedApp": false,
+          "lastUsedAt": "2026-12-06T20:16:07"
+        }
+      ]
+    },
     {
       "deviceKey": "Will_OPPO_CPH2781",
       "childName": "Will",
