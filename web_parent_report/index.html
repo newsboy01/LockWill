@@ -225,6 +225,13 @@
       return s > 0 ? `${m} phút ${s} giây` : `${m} phút`;
     }
 
+    function fmtGrade(g) {
+      const n = Number(g);
+      if (n <= -1) return 'Mẫu giáo nhỏ (4t)';
+      if (n === 0) return 'Mẫu giáo lớn (5t)';
+      return `Lớp ${g}`;
+    }
+
     async function loadData() {
       const urls = [
         'https://raw.githubusercontent.com/newsboy01/LockWill/main/docs/reports/learning_data.json?t=' + Date.now(),
@@ -245,12 +252,18 @@
       render();
     }
 
-    function fillSelect(id, values, labelPrefix = '') {
+    function fillSelect(id, values, labelFormatter = null) {
       const el = document.getElementById(id);
       const prev = el.value;
       const first = el.options[0].outerHTML;
-      el.innerHTML = first + [...new Set(values.filter(Boolean))].sort()
-        .map(v => `<option value="${v}">${labelPrefix}${v}</option>`).join('');
+      const unique = [...new Set(values.filter(v => v !== undefined && v !== null && String(v) !== ''))];
+      unique.sort((a, b) => {
+        const na = Number(a), nb = Number(b);
+        if (!Number.isNaN(na) && !Number.isNaN(nb)) return na - nb;
+        return String(a).localeCompare(String(b));
+      });
+      el.innerHTML = first + unique
+        .map(v => `<option value="${v}">${labelFormatter ? labelFormatter(v) : v}</option>`).join('');
       if ([...el.options].some(o => o.value === prev)) el.value = prev;
       el.onchange = render;
     }
@@ -260,7 +273,11 @@
       fillSelect('fChild', merged.map(s => s.childName));
       fillSelect('fDevice', merged.map(s => `${s.deviceBrand} ${s.deviceModel}`));
       fillSelect('fLocation', merged.map(s => s.location));
-      fillSelect('fGrade', merged.map(s => String(s.grade)), 'Lớp ');
+      fillSelect(
+        'fGrade',
+        merged.filter(s => s.grade !== undefined && s.grade !== null).map(s => String(s.grade)),
+        fmtGrade
+      );
       document.getElementById('fRange').onchange = render;
     }
 
@@ -336,7 +353,7 @@
           return `
             <div class="device-card">
               <div class="device-head">
-                <div><strong>${m.childName}</strong> (${m.age}t • Lớp ${m.grade}) — 📍 ${m.location}</div>
+                <div><strong>${m.childName}</strong> (${m.age}t • ${fmtGrade(m.grade)}) — 📍 ${m.location}</div>
                 <span class="pill ${isLocked ? 'blocked' : 'safe'}">
                   ${isLocked ? '🔒 Đang khóa giải trí' : `⏳ Còn ${remMin} phút mở khóa`}
                 </span>
@@ -463,7 +480,7 @@
         return `
           <tr>
             <td>${dt}</td>
-            <td><strong>${s.childName}</strong> (${s.age}t)<br><span class="pill">Lớp ${s.grade}</span></td>
+            <td><strong>${s.childName}</strong> (${s.age}t)<br><span class="pill">${fmtGrade(s.grade)}</span></td>
             <td><strong>${s.deviceBrand}</strong> • ${s.deviceModel}</td>
             <td>📍 ${s.location}</td>
             <td>Đúng lần đầu: <strong>${s.firstTryCorrect}/${s.totalQuestions}</strong><br><small style="color:#64748b">Thử lại: ${s.wrongAttempts} lần</small></td>

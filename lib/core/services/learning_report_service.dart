@@ -146,7 +146,9 @@ class LearningReportService {
       childName: profile.name,
       age: profile.age,
       grade: profile.grade,
-      textbook: profile.textbook.displayName,
+      textbook: profile.isPreschool
+          ? 'Chương trình Mầm non (Bộ GD&ĐT)'
+          : profile.textbook.displayName,
       location: profile.location,
       deviceBrand: device['brand'] ?? 'Unknown',
       deviceModel: device['model'] ?? 'Unknown',

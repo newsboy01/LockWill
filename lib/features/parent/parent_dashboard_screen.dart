@@ -291,8 +291,8 @@ class _ParentDashboardScreenState extends State<ParentDashboardScreen> {
   }
 
   String _rateLabel(double rate) {
-    if (rate <= 0.35) return 'Rất chậm (Phù hợp Lớp 1 mới tập nghe)';
-    if (rate <= 0.48) return 'Chậm rõ ràng (Chuẩn Lớp 1–2)';
+    if (rate <= 0.38) return 'Rất chậm rõ ràng (Phù hợp Mẫu giáo 4–5t & Lớp 1)';
+    if (rate <= 0.48) return 'Chậm rõ ràng (Chuẩn Mẫu giáo lớn & Lớp 1–2)';
     if (rate <= 0.60) return 'Vừa phải (Chuẩn Lớp 3–4)';
     return 'Nhanh tự nhiên (Lớp 5)';
   }
@@ -322,7 +322,7 @@ class _ParentDashboardScreenState extends State<ParentDashboardScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Thống kê hôm nay: ${widget.profile.name} (${widget.profile.age} tuổi)',
+                    'Thống kê hôm nay: ${widget.profile.name} (${widget.profile.age} tuổi • ${ChildProfile.gradeShortLabel(widget.profile.grade)})',
                     style: const TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w800,
@@ -491,53 +491,103 @@ class _ParentDashboardScreenState extends State<ParentDashboardScreen> {
             children: [
               Expanded(
                 child: DropdownButtonFormField<int>(
-                  value: _age.clamp(6, 11),
+                  value: _age.clamp(4, 11),
+                  isExpanded: true,
                   decoration: const InputDecoration(
                     labelText: 'Tuổi',
                     border: OutlineInputBorder(),
                   ),
-                  items: [6, 7, 8, 9, 10, 11]
+                  items: ChildProfile.supportedAges
                       .map((a) =>
                           DropdownMenuItem(value: a, child: Text('$a tuổi')))
                       .toList(),
-                  onChanged: (v) => setState(() => _age = v ?? 6),
+                  onChanged: (v) {
+                    final newAge = v ?? 6;
+                    setState(() {
+                      _age = newAge;
+                      if (newAge == 4) {
+                        _grade = -1;
+                      } else if (newAge == 5) {
+                        _grade = 0;
+                      } else if (_grade <= 0) {
+                        _grade = (newAge - 5).clamp(1, 5);
+                      }
+                    });
+                  },
                 ),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: DropdownButtonFormField<int>(
-                  value: _grade.clamp(1, 5),
+                  value: _grade.clamp(-1, 5),
+                  isExpanded: true,
                   decoration: const InputDecoration(
-                    labelText: 'Lớp học',
+                    labelText: 'Chương trình / Lớp học',
                     border: OutlineInputBorder(),
                   ),
-                  items: [1, 2, 3, 4, 5]
-                      .map((g) =>
-                          DropdownMenuItem(value: g, child: Text('Lớp $g')))
+                  items: ChildProfile.supportedGrades
+                      .map((g) => DropdownMenuItem(
+                            value: g,
+                            child: Text(
+                              ChildProfile.gradeLabel(g),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ))
                       .toList(),
-                  onChanged: (v) => setState(() => _grade = v ?? 1),
+                  onChanged: (v) {
+                    final newGrade = v ?? 1;
+                    setState(() {
+                      _grade = newGrade;
+                      if (newGrade <= -1) {
+                        _age = 4;
+                      } else if (newGrade == 0) {
+                        _age = 5;
+                      } else if (_age < 6) {
+                        _age = (newGrade + 5).clamp(6, 11);
+                      }
+                    });
+                  },
                 ),
               ),
             ],
           ),
           const SizedBox(height: 12),
-          DropdownButtonFormField<TextbookSeries>(
-            value: _textbook,
-            decoration: const InputDecoration(
-              labelText: 'Bộ sách nhà trường đang dạy',
-              border: OutlineInputBorder(),
+          if (_grade <= 0)
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: const Color(0xFFFFF8E7),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: const Color(0xFFFCD34D)),
+              ),
+              child: const Text(
+                '📚 Chương trình Mầm non (Bộ GD&ĐT) — Đếm số, màu sắc, hình học, chữ cái, tiếng Anh & kỹ năng sống.',
+                style: TextStyle(
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w600,
+                  color: Color(0xFF92400E),
+                ),
+              ),
+            )
+          else
+            DropdownButtonFormField<TextbookSeries>(
+              value: _textbook,
+              decoration: const InputDecoration(
+                labelText: 'Bộ sách nhà trường đang dạy',
+                border: OutlineInputBorder(),
+              ),
+              items: TextbookSeries.values
+                  .map(
+                    (t) => DropdownMenuItem(
+                      value: t,
+                      child: Text(t.displayName),
+                    ),
+                  )
+                  .toList(),
+              onChanged: (v) =>
+                  setState(() => _textbook = v ?? TextbookSeries.ketNoiTriThuc),
             ),
-            items: TextbookSeries.values
-                .map(
-                  (t) => DropdownMenuItem(
-                    value: t,
-                    child: Text(t.displayName),
-                  ),
-                )
-                .toList(),
-            onChanged: (v) =>
-                setState(() => _textbook = v ?? TextbookSeries.ketNoiTriThuc),
-          ),
           const SizedBox(height: 12),
           DropdownButtonFormField<String>(
             value: const [
@@ -550,55 +600,103 @@ class _ParentDashboardScreenState extends State<ParentDashboardScreen> {
             ].contains(_subjectMode)
                 ? _subjectMode
                 : 'random',
+            isExpanded: true,
             decoration: const InputDecoration(
               labelText: 'Chế độ chủ đề câu hỏi',
               prefixIcon: Icon(Icons.category_rounded),
               border: OutlineInputBorder(),
             ),
-            items: const [
-              DropdownMenuItem(
-                value: 'random',
-                child: Text('🎲 Ngẫu nhiên nhiều chủ đề (Tất cả các môn)'),
-              ),
-              DropdownMenuItem(
-                value: 'Toán',
-                child: Text('🔢 Chỉ chủ đề Toán'),
-              ),
-              DropdownMenuItem(
-                value: 'Tiếng Việt',
-                child: Text('📖 Chỉ chủ đề Tiếng Việt'),
-              ),
-              DropdownMenuItem(
-                value: 'Tiếng Anh',
-                child: Text('🇬🇧 Chỉ chủ đề Tiếng Anh'),
-              ),
-              DropdownMenuItem(
-                value: 'Tự nhiên & Xã hội',
-                child: Text('🌿 Chỉ Tự nhiên & Xã hội / Đạo đức'),
-              ),
-              DropdownMenuItem(
-                value: 'Đố vui',
-                child: Text('💡 Chỉ Đố vui & Tư duy'),
-              ),
-            ],
+            items: _grade <= 0
+                ? const [
+                    DropdownMenuItem(
+                      value: 'random',
+                      child: Text(
+                        '🎲 Ngẫu nhiên nhiều chủ đề (Tất cả lĩnh vực Mầm non)',
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    DropdownMenuItem(
+                      value: 'Toán',
+                      child: Text(
+                        '🔢 Toán mầm non (Đếm hình, Hình học, So sánh)',
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    DropdownMenuItem(
+                      value: 'Tiếng Việt',
+                      child: Text(
+                        '📖 Ngôn ngữ & Chữ cái (Mẫu giáo)',
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    DropdownMenuItem(
+                      value: 'Tiếng Anh',
+                      child: Text(
+                        '🇬🇧 Tiếng Anh mầm non (Màu sắc, Con vật, Số đếm)',
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    DropdownMenuItem(
+                      value: 'Tự nhiên & Xã hội',
+                      child: Text(
+                        '🌿 Khám phá Thế giới & Kỹ năng sống',
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    DropdownMenuItem(
+                      value: 'Đố vui',
+                      child: Text(
+                        '💡 Đố vui & Tư duy Mầm non',
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ]
+                : const [
+                    DropdownMenuItem(
+                      value: 'random',
+                      child: Text('🎲 Ngẫu nhiên nhiều chủ đề (Tất cả các môn)'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'Toán',
+                      child: Text('🔢 Chỉ chủ đề Toán'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'Tiếng Việt',
+                      child: Text('📖 Chỉ chủ đề Tiếng Việt'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'Tiếng Anh',
+                      child: Text('🇬🇧 Chỉ chủ đề Tiếng Anh'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'Tự nhiên & Xã hội',
+                      child: Text('🌿 Chỉ Tự nhiên & Xã hội / Đạo đức'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'Đố vui',
+                      child: Text('💡 Chỉ Đố vui & Tư duy'),
+                    ),
+                  ],
             onChanged: (v) => setState(() => _subjectMode = v ?? 'random'),
           ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(child: Text('Tuần học hiện tại: Tuần $_week')),
-              IconButton(
-                onPressed: () =>
-                    setState(() => _week = (_week - 1).clamp(1, 35)),
-                icon: const Icon(Icons.remove_circle_outline),
-              ),
-              IconButton(
-                onPressed: () =>
-                    setState(() => _week = (_week + 1).clamp(1, 35)),
-                icon: const Icon(Icons.add_circle_outline),
-              ),
-            ],
-          ),
+          if (_grade >= 1) ...[
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(child: Text('Tuần học hiện tại: Tuần $_week')),
+                IconButton(
+                  onPressed: () =>
+                      setState(() => _week = (_week - 1).clamp(1, 35)),
+                  icon: const Icon(Icons.remove_circle_outline),
+                ),
+                IconButton(
+                  onPressed: () =>
+                      setState(() => _week = (_week + 1).clamp(1, 35)),
+                  icon: const Icon(Icons.add_circle_outline),
+                ),
+              ],
+            ),
+          ],
           const Divider(height: 30),
           const Text(
             '2. Tùy chỉnh Giọng đọc Tiếng Việt & Âm thanh',
@@ -673,7 +771,7 @@ class _ParentDashboardScreenState extends State<ParentDashboardScreen> {
                 pitch: _speechPitch,
                 voiceName: _voiceName,
                 sampleText:
-                    'Chào $name! Bạn Cú mèo đang đọc thử giọng tiếng Việt cho lớp $_grade nè!',
+                    'Chào $name! Bạn Cú mèo đang đọc thử giọng tiếng Việt cho ${ChildProfile.gradeLabel(_grade)} nè!',
               );
             },
             icon: const Icon(Icons.play_circle_fill_rounded),
@@ -723,7 +821,7 @@ class _ParentDashboardScreenState extends State<ParentDashboardScreen> {
           ),
           const SizedBox(height: 10),
           Text(
-            'Số câu hỏi chuẩn (mốc 15 phút): $_baseQuestions câu → Lượt 1 (+$_extensionMinutes phút) cần ${((_baseQuestions * _extensionMinutes) / 15.0).round().clamp(3, 25)} câu, các lượt sau +2 câu & tăng dần độ khó trong lớp $_grade.',
+            'Số câu hỏi chuẩn (mốc 15 phút): $_baseQuestions câu → Lượt 1 (+$_extensionMinutes phút) cần ${((_baseQuestions * _extensionMinutes) / 15.0).round().clamp(3, 25)} câu, các lượt sau +2 câu & tăng dần độ khó trong ${ChildProfile.gradeLabel(_grade)}.',
             style: const TextStyle(fontSize: 13),
           ),
           Slider(

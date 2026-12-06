@@ -62,6 +62,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         grade: _grade,
         textbook: _textbook,
         currentWeek: CurriculumService.estimateCurrentSchoolWeek(),
+        speechRate: _grade <= 0 ? 0.40 : widget.initialProfile.speechRate,
         parentName: parentName,
         location: location,
         parentPin: pin,
@@ -132,56 +133,104 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         children: [
                           Expanded(
                             child: DropdownButtonFormField<int>(
-                              value: _age,
+                              value: _age.clamp(4, 11),
+                              isExpanded: true,
                               decoration: const InputDecoration(
                                 labelText: 'Tuổi của bé',
                                 border: OutlineInputBorder(),
                               ),
-                              items: [6, 7, 8, 9, 10, 11]
+                              items: ChildProfile.supportedAges
                                   .map((a) => DropdownMenuItem(
                                         value: a,
                                         child: Text('$a tuổi'),
                                       ))
                                   .toList(),
-                              onChanged: (v) => setState(() => _age = v ?? 6),
+                              onChanged: (v) {
+                                final newAge = v ?? 6;
+                                setState(() {
+                                  _age = newAge;
+                                  if (newAge == 4) {
+                                    _grade = -1;
+                                  } else if (newAge == 5) {
+                                    _grade = 0;
+                                  } else if (_grade <= 0) {
+                                    _grade = (newAge - 5).clamp(1, 5);
+                                  }
+                                });
+                              },
                             ),
                           ),
                           const SizedBox(width: 12),
                           Expanded(
                             child: DropdownButtonFormField<int>(
-                              value: _grade,
+                              value: _grade.clamp(-1, 5),
+                              isExpanded: true,
                               decoration: const InputDecoration(
-                                labelText: 'Kiến thức Lớp',
+                                labelText: 'Chương trình / Lớp',
                                 border: OutlineInputBorder(),
                               ),
-                              items: [1, 2, 3, 4, 5]
+                              items: ChildProfile.supportedGrades
                                   .map((g) => DropdownMenuItem(
                                         value: g,
-                                        child: Text('Lớp $g'),
+                                        child: Text(
+                                          ChildProfile.gradeLabel(g),
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
                                       ))
                                   .toList(),
-                              onChanged: (v) => setState(() => _grade = v ?? 1),
+                              onChanged: (v) {
+                                final newGrade = v ?? 1;
+                                setState(() {
+                                  _grade = newGrade;
+                                  if (newGrade <= -1) {
+                                    _age = 4;
+                                  } else if (newGrade == 0) {
+                                    _age = 5;
+                                  } else if (_age < 6) {
+                                    _age = (newGrade + 5).clamp(6, 11);
+                                  }
+                                });
+                              },
                             ),
                           ),
                         ],
                       ),
                       const SizedBox(height: 12),
-                      DropdownButtonFormField<TextbookSeries>(
-                        value: _textbook,
-                        decoration: const InputDecoration(
-                          labelText: 'Bộ sách nhà trường đang dạy',
-                          prefixIcon: Icon(Icons.menu_book_rounded),
-                          border: OutlineInputBorder(),
+                      if (_grade <= 0)
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(14),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFFFF8E7),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: const Color(0xFFFCD34D)),
+                          ),
+                          child: const Text(
+                            '📚 Chương trình Giáo dục Mầm non (Bộ GD&ĐT) — Học qua hình ảnh, âm thanh & trò chơi đếm số, màu sắc, hình học, chữ cái, tiếng Anh & kỹ năng sống.',
+                            style: TextStyle(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w600,
+                              color: Color(0xFF92400E),
+                            ),
+                          ),
+                        )
+                      else
+                        DropdownButtonFormField<TextbookSeries>(
+                          value: _textbook,
+                          decoration: const InputDecoration(
+                            labelText: 'Bộ sách nhà trường đang dạy',
+                            prefixIcon: Icon(Icons.menu_book_rounded),
+                            border: OutlineInputBorder(),
+                          ),
+                          items: TextbookSeries.values
+                              .map((t) => DropdownMenuItem(
+                                    value: t,
+                                    child: Text(t.displayName),
+                                  ))
+                              .toList(),
+                          onChanged: (v) => setState(
+                              () => _textbook = v ?? TextbookSeries.ketNoiTriThuc),
                         ),
-                        items: TextbookSeries.values
-                            .map((t) => DropdownMenuItem(
-                                  value: t,
-                                  child: Text(t.displayName),
-                                ))
-                            .toList(),
-                        onChanged: (v) => setState(
-                            () => _textbook = v ?? TextbookSeries.ketNoiTriThuc),
-                      ),
                       const SizedBox(height: 12),
                       TextField(
                         controller: _parentNameCtrl,

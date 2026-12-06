@@ -7,7 +7,7 @@ import '../models/child_profile.dart';
 import '../models/question.dart';
 
 class CurriculumService {
-  static const _cacheKey = 'lockwill_remote_questions_cache_v1';
+  static const _cacheKey = 'lockwill_remote_questions_cache_v2';
   static const _masteryKey = 'lockwill_question_mastery_v1';
   List<Question>? _cachedQuestions;
   final Set<String> _askedPromptsInSession = <String>{};
@@ -205,7 +205,7 @@ class CurriculumService {
       // Chế độ Ngẫu nhiên nhiều chủ đề HOẶC chỉ môn Toán
       final ratio = mode.toLowerCase() == 'toán'
           ? 0.35
-          : (profile.grade == 1 ? 0.6 : 0.4);
+          : (profile.isPreschool ? 0.75 : (profile.grade == 1 ? 0.6 : 0.4));
       final maxStatic =
           (count * ratio).ceil().clamp(0, unseenStatic.length);
       for (final q in unseenStatic.take(maxStatic)) {
@@ -269,6 +269,23 @@ class CurriculumService {
     int? forcedMode,
   }) {
     final grade = profile.grade;
+    if (grade <= -1) {
+      return _generatePreschool4Question(
+        profile: profile,
+        difficulty: difficulty,
+        seedIndex: seedIndex,
+        forcedMode: forcedMode,
+      );
+    }
+    if (grade == 0) {
+      return _generatePreschool5Question(
+        profile: profile,
+        difficulty: difficulty,
+        seedIndex: seedIndex,
+        forcedMode: forcedMode,
+      );
+    }
+
     final mode = forcedMode ?? (seedIndex % 5);
 
     // 1. Đếm hình trực quan (Tối ưu cho Lớp 1-2)
@@ -439,6 +456,195 @@ class CurriculumService {
     );
   }
 
+  Question _generatePreschool4Question({
+    required ChildProfile profile,
+    required QuestionDifficulty difficulty,
+    required int seedIndex,
+    int? forcedMode,
+  }) {
+    final mode = (forcedMode ?? seedIndex) % 3;
+    const itemPool = [
+      ('🍎', 'quả táo'),
+      ('🍓', 'quả dâu'),
+      ('⭐', 'ngôi sao'),
+      ('🐥', 'chú vịt'),
+      ('🐶', 'bạn cún'),
+      ('🐱', 'bạn mèo'),
+      ('🎈', 'bóng bay'),
+      ('🚗', 'ô tô'),
+    ];
+
+    if (mode == 0) {
+      final picked = itemPool[_random.nextInt(itemPool.length)];
+      final maxCount = difficulty == QuestionDifficulty.easy ? 4 : 5;
+      final ans = _random.nextInt(maxCount) + 1;
+      return _buildNumericChoiceQuestion(
+        id: 'dyn_vc_mg4_${DateTime.now().microsecondsSinceEpoch}_$seedIndex',
+        grade: -1,
+        textbook: profile.textbook.code,
+        week: profile.currentWeek,
+        difficulty: difficulty,
+        type: 'visual_count',
+        prompt: 'Đếm xem có bao nhiêu ${picked.$2} trên màn hình nhé?',
+        audioText: 'Bé hãy đếm xem có tất cả bao nhiêu ${picked.$2} nhé!',
+        visualEmoji: picked.$1 * ans,
+        answer: ans,
+        hintText: 'Bé chỉ tay đếm từng hình từ 1 đến $ans nhé!',
+        minOption: 1,
+        maxOption: 5,
+      );
+    }
+
+    if (mode == 1) {
+      final picked = itemPool[_random.nextInt(itemPool.length)];
+      final ans = _random.nextInt(5) + 1;
+      return _buildNumericChoiceQuestion(
+        id: 'dyn_dd_mg4_${DateTime.now().microsecondsSinceEpoch}_$seedIndex',
+        grade: -1,
+        textbook: profile.textbook.code,
+        week: profile.currentWeek,
+        difficulty: difficulty,
+        type: 'drag_drop',
+        prompt: 'Kéo số đúng bằng số ${picked.$2} vào ô trống nhé!',
+        audioText: 'Có mấy ${picked.$2} đây nhỉ? Bé hãy chọn số đúng thả vào ô trống!',
+        visualEmoji: '${picked.$1 * ans}  ➡️  ⬜',
+        answer: ans,
+        hintText: 'Mình đếm được $ans ${picked.$2}, hãy tìm đúng số $ans nhé!',
+        minOption: 1,
+        maxOption: 5,
+      );
+    }
+
+    final idxA = _random.nextInt(itemPool.length);
+    var idxB = _random.nextInt(itemPool.length);
+    if (idxB == idxA) idxB = (idxA + 1) % itemPool.length;
+    final itemA = itemPool[idxA];
+    final itemB = itemPool[idxB];
+
+    final countA = _random.nextInt(5) + 1;
+    var countB = _random.nextInt(5) + 1;
+    if (countB == countA) countB = (countA % 5) + 1;
+    final aIsMore = countA > countB;
+
+    return Question(
+      id: 'dyn_mc_mg4_${DateTime.now().microsecondsSinceEpoch}_$seedIndex',
+      grade: -1,
+      textbookCode: profile.textbook.code,
+      week: profile.currentWeek,
+      subject: 'Toán - So sánh',
+      difficulty: difficulty,
+      type: 'multiple_choice',
+      prompt: 'Nhóm nào có NHIỀU HƠN?',
+      audioText:
+          'Bên trái là ${itemA.$2}, bên phải là ${itemB.$2}. Nhóm nào có số lượng nhiều hơn?',
+      visualEmoji: '${itemA.$1 * countA}   🆚   ${itemB.$1 * countB}',
+      options: ['${itemA.$1} Nhóm ${itemA.$2}', '${itemB.$1} Nhóm ${itemB.$2}'],
+      correctIndex: aIsMore ? 0 : 1,
+      hintText: aIsMore
+          ? 'Nhóm ${itemA.$2} có $countA hình, nhiều hơn nhóm ${itemB.$2} ($countB hình)!'
+          : 'Nhóm ${itemB.$2} có $countB hình, nhiều hơn nhóm ${itemA.$2} ($countA hình)!',
+    );
+  }
+
+  Question _generatePreschool5Question({
+    required ChildProfile profile,
+    required QuestionDifficulty difficulty,
+    required int seedIndex,
+    int? forcedMode,
+  }) {
+    final mode = (forcedMode ?? seedIndex) % 4;
+    const emojis = ['🍎', '🍓', '⭐', '🎈', '🐥', '🌸', '🚗', '🧁'];
+
+    if (mode == 0) {
+      final icon = emojis[_random.nextInt(emojis.length)];
+      final maxEach = difficulty == QuestionDifficulty.easy ? 4 : 5;
+      final a = _random.nextInt(maxEach) + 1;
+      final b = _random.nextInt(maxEach) + 1;
+      final ans = a + b;
+      return _buildNumericChoiceQuestion(
+        id: 'dyn_vc_mg5_${DateTime.now().microsecondsSinceEpoch}_$seedIndex',
+        grade: 0,
+        textbook: profile.textbook.code,
+        week: profile.currentWeek,
+        difficulty: difficulty,
+        type: 'visual_count',
+        prompt: 'Đếm xem có tất cả bao nhiêu hình dưới đây?',
+        audioText: 'Bé hãy đếm gộp hai nhóm xem có tất cả bao nhiêu hình nhé!',
+        visualEmoji: '${icon * a}  +  ${icon * b}  =  ?',
+        answer: ans,
+        hintText: 'Bên trái có $a hình, đếm tiếp thêm $b hình bên phải thành $ans hình!',
+        minOption: 1,
+        maxOption: 10,
+      );
+    }
+
+    if (mode == 1) {
+      final start = _random.nextInt(7) + 1;
+      final ans = start + 2;
+      return _buildNumericChoiceQuestion(
+        id: 'dyn_dd_mg5_${DateTime.now().microsecondsSinceEpoch}_$seedIndex',
+        grade: 0,
+        textbook: profile.textbook.code,
+        week: profile.currentWeek,
+        difficulty: difficulty,
+        type: 'drag_drop',
+        prompt:
+            'Kéo số còn thiếu vào ô trống: $start, ${start + 1}, [ ? ], ${start + 3}',
+        audioText:
+            'Bé hãy đếm tiếp: $start, ${start + 1}, rồi đến số mấy? Kéo số đúng vào ô trống nhé!',
+        visualEmoji: '$start ➡️ ${start + 1} ➡️ ⬜ ➡️ ${start + 3}',
+        answer: ans,
+        hintText: 'Đếm tiếp ngay sau số ${start + 1} là số $ans đó bé!',
+        minOption: 1,
+        maxOption: 10,
+      );
+    }
+
+    if (mode == 2) {
+      final a = _random.nextInt(10) + 1;
+      final b = _random.nextInt(10) + 1;
+      final correctIdx = a > b ? 0 : (a < b ? 1 : 2);
+      return Question(
+        id: 'dyn_cmp_mg5_${DateTime.now().microsecondsSinceEpoch}_$seedIndex',
+        grade: 0,
+        textbookCode: profile.textbook.code,
+        week: profile.currentWeek,
+        subject: 'Toán - So sánh',
+        difficulty: difficulty,
+        type: 'compare_math',
+        prompt: 'So sánh hai số: $a  .....  $b',
+        audioText:
+            'Bé hãy so sánh số $a và số $b, chọn dấu lớn hơn, bé hơn hoặc bằng nhé!',
+        visualEmoji: '$a   ⬜   $b',
+        options: const ['>', '<', '='],
+        correctIndex: correctIdx,
+        hintText: a > b
+            ? '$a lớn hơn $b nên mình chọn dấu >.'
+            : (a < b ? '$a bé hơn $b nên chọn dấu <.' : 'Hai số bằng nhau nên chọn dấu =.'),
+      );
+    }
+
+    final icon = emojis[_random.nextInt(emojis.length)];
+    final a = _random.nextInt(5) + 1;
+    final b = _random.nextInt(5) + 1;
+    final ans = a + b;
+    return _buildNumericChoiceQuestion(
+      id: 'dyn_mc_mg5_${DateTime.now().microsecondsSinceEpoch}_$seedIndex',
+      grade: 0,
+      textbook: profile.textbook.code,
+      week: profile.currentWeek,
+      difficulty: difficulty,
+      type: 'multiple_choice',
+      prompt: 'Bé tính gộp: $a + $b bằng mấy?',
+      audioText: 'Có $a hình thêm $b hình nữa thì được tất cả mấy hình?',
+      visualEmoji: '${icon * a}  +  ${icon * b}  =  ?',
+      answer: ans,
+      hintText: 'Giơ $a ngón tay, thêm $b ngón tay nữa rồi đếm nhé: đáp án là $ans!',
+      minOption: 1,
+      maxOption: 10,
+    );
+  }
+
   Question _buildNumericChoiceQuestion({
     required String id,
     required int grade,
@@ -451,12 +657,29 @@ class CurriculumService {
     required String visualEmoji,
     required int answer,
     required String hintText,
+    int minOption = 0,
+    int? maxOption,
   }) {
     final optionsSet = <int>{answer};
-    while (optionsSet.length < 4) {
-      final delta = _random.nextInt(5) + 1;
-      final candidate = _random.nextBool() ? answer + delta : (answer - delta).abs();
-      optionsSet.add(candidate);
+    var attempts = 0;
+    while (optionsSet.length < 4 && attempts < 50) {
+      attempts++;
+      int candidate;
+      if (maxOption != null && maxOption - minOption <= 10) {
+        candidate = minOption + _random.nextInt(maxOption - minOption + 1);
+      } else {
+        final delta = _random.nextInt(5) + 1;
+        candidate =
+            _random.nextBool() ? answer + delta : max(minOption, answer - delta);
+      }
+      if (maxOption == null || candidate <= maxOption) {
+        if (candidate >= minOption) optionsSet.add(candidate);
+      }
+    }
+    if (optionsSet.length < 4 && maxOption != null) {
+      for (var c = minOption; c <= maxOption && optionsSet.length < 4; c++) {
+        optionsSet.add(c);
+      }
     }
     final options = optionsSet.map((e) => e.toString()).toList()..shuffle(_random);
     final correctIndex = options.indexOf(answer.toString());

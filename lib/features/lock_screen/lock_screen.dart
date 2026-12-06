@@ -190,7 +190,9 @@ class LockScreen extends StatelessWidget {
                   ],
                 ),
                 child: Text(
-                  '🎓 ${profile.name} (${profile.age}t) • Lớp ${profile.grade} • Tuần ${profile.currentWeek}',
+                  profile.isPreschool
+                      ? '🎓 ${profile.name} (${profile.age}t) • ${ChildProfile.gradeShortLabel(profile.grade)}'
+                      : '🎓 ${profile.name} (${profile.age}t) • Lớp ${profile.grade} • Tuần ${profile.currentWeek}',
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontWeight: FontWeight.w800,

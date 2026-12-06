@@ -63,8 +63,8 @@ class ChildProfile {
   });
 
   final String name;
-  final int age; // 6..11
-  final int grade; // 1..5
+  final int age; // 4..11
+  final int grade; // -1: Mẫu giáo nhỏ (4t), 0: Mẫu giáo lớn (5t), 1..5: Lớp 1..5
   final TextbookSeries textbook;
   final int currentWeek; // 1..35
   final int dailyBaseMinutes;
@@ -80,7 +80,7 @@ class ChildProfile {
   /// `random` (Ngẫu nhiên nhiều chủ đề) hoặc tên 1 môn cụ thể (`Toán`, `Tiếng Việt`, `Tiếng Anh`, `Tự nhiên & Xã hội`, `Đố vui`).
   final String subjectMode;
 
-  /// Tùy chỉnh giọng đọc tiếng Việt cho trẻ từ Lớp 1-5.
+  /// Tùy chỉnh giọng đọc tiếng Việt cho trẻ từ Mầm non (4-5 tuổi) đến Lớp 1-5.
   final double speechRate; // 0.25 .. 0.75
   final double speechPitch; // 0.8 .. 1.3
   final String voiceName;
@@ -97,7 +97,25 @@ class ChildProfile {
 
   final List<String> blockedPackages;
 
+  static const List<int> supportedAges = [4, 5, 6, 7, 8, 9, 10, 11];
+  static const List<int> supportedGrades = [-1, 0, 1, 2, 3, 4, 5];
+
+  bool get isPreschool => grade <= 0;
   bool get isAudioFirstGrade => grade <= 2;
+
+  static String gradeLabel(int grade) {
+    if (grade <= -1) return 'Mẫu giáo nhỏ (4 tuổi)';
+    if (grade == 0) return 'Mẫu giáo lớn (5 tuổi)';
+    return 'Lớp $grade';
+  }
+
+  static String gradeShortLabel(int grade) {
+    if (grade <= -1) return 'MG nhỏ (4t)';
+    if (grade == 0) return 'MG lớn (5t)';
+    return 'Lớp $grade';
+  }
+
+  String get gradeDisplayName => gradeLabel(grade);
 
   ChildProfile copyWith({
     String? name,

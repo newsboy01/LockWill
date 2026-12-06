@@ -98,9 +98,12 @@ class _QuizScreenState extends State<QuizScreen>
   }
 
   void _speakQuestionWithOptions(Question q) {
-    if (widget.profile.isAudioFirstGrade &&
-        (q.type == 'multiple_choice' || q.type == 'true_false') &&
-        q.options.length <= 4) {
+    final readOptions = widget.profile.isAudioFirstGrade &&
+        (q.type == 'multiple_choice' ||
+            q.type == 'true_false' ||
+            (widget.profile.isPreschool && q.type == 'drag_drop')) &&
+        q.options.length <= 4;
+    if (readOptions) {
       final joined = q.options.join(', ');
       widget.audioGuide.speak('${q.audioText} Các đáp án là: $joined.');
     } else {
@@ -480,7 +483,10 @@ class _QuizScreenState extends State<QuizScreen>
                   Text(
                     question.visualEmoji,
                     textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: r.emojiFontSize),
+                    style: TextStyle(
+                      fontSize: r.emojiFontSize +
+                          (widget.profile.isPreschool ? 6 : 0),
+                    ),
                   ),
                   const SizedBox(height: 8),
                 ],
@@ -741,6 +747,7 @@ class _QuizScreenState extends State<QuizScreen>
       children: [
         DragTarget<int>(
           onAcceptWithDetails: (details) {
+            if (_isWrongCooldown || _isTransitioning) return;
             final idx = details.data;
             setState(() => _droppedAnswer = question.options[idx]);
             if (idx == question.correctIndex) {
@@ -830,6 +837,7 @@ class _QuizScreenState extends State<QuizScreen>
               childWhenDragging: Opacity(opacity: 0.35, child: chip),
               child: GestureDetector(
                 onTap: () {
+                  if (_isWrongCooldown || _isTransitioning) return;
                   setState(() => _droppedAnswer = label);
                   if (idx == question.correctIndex) {
                     _onCorrectAnswer(selectedIndex: idx);
