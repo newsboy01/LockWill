@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-12T16:24:23.630989",
+  "updatedAt": "2026-12-12T16:51:40.054492",
   "deviceMonitors": [
     {
       "deviceKey": "Will_vivo_V2109",
@@ -11,29 +11,29 @@
       "deviceModel": "V2109",
       "osVersion": "Android 13 (SDK 33)",
       "currentApp": "LockWill",
-      "lastSeenAt": "2026-12-12T16:24:22",
+      "lastSeenAt": "2026-12-12T16:51:38",
       "remainingSeconds": 900,
       "apps": [
         {
           "packageName": "com.lockwill.app",
           "appName": "LockWill",
-          "seconds": 92,
+          "seconds": 261,
           "isBlockedApp": false,
-          "lastUsedAt": "2026-12-12T16:24:22"
+          "lastUsedAt": "2026-12-12T16:51:38"
         },
         {
           "packageName": "com.android.launcher3",
           "appName": "Màn hình chính hệ thống",
-          "seconds": 3,
+          "seconds": 4,
           "isBlockedApp": false,
-          "lastUsedAt": "2026-12-12T15:59:10"
+          "lastUsedAt": "2026-12-12T16:45:33"
         },
         {
           "packageName": "com.google.android.youtube",
           "appName": "YouTube",
-          "seconds": 901,
+          "seconds": 1802,
           "isBlockedApp": true,
-          "lastUsedAt": "2026-12-12T16:22:05"
+          "lastUsedAt": "2026-12-12T16:47:11"
         }
       ]
     },
@@ -180,6 +180,69 @@
     }
   ],
   "sessions": [
+    {
+      "id": "sess_1797069099076",
+      "timestamp": "2026-12-12T16:51:39.076291",
+      "childName": "Will",
+      "age": 6,
+      "grade": 1,
+      "textbook": "Kết nối tri thức với cuộc sống",
+      "location": "Cam Ranh",
+      "deviceBrand": "vivo",
+      "deviceModel": "V2109",
+      "osVersion": "Android 13 (SDK 33)",
+      "totalQuestions": 17,
+      "firstTryCorrect": 11,
+      "wrongAttempts": 9,
+      "rewardMinutes": 15,
+      "subjectBreakdown": {
+        "Toán": {
+          "correct": 6,
+          "wrong": 2
+        },
+        "Tiếng Anh Lớp 1": {
+          "correct": 3,
+          "wrong": 1
+        },
+        "Tiếng Việt": {
+          "correct": 1,
+          "wrong": 2
+        },
+        "Tự nhiên & Xã hội": {
+          "correct": 1,
+          "wrong": 1
+        }
+      },
+      "appUsageSnapshot": {
+        "date": "2026-12-12",
+        "remainingSeconds": 900,
+        "currentApp": "LockWill",
+        "currentAppUpdatedAt": "2026-12-12T16:51:38",
+        "apps": [
+          {
+            "packageName": "com.lockwill.app",
+            "appName": "LockWill",
+            "seconds": 261,
+            "isBlockedApp": false,
+            "lastUsedAt": "2026-12-12T16:51:38"
+          },
+          {
+            "packageName": "com.android.launcher3",
+            "appName": "Màn hình chính hệ thống",
+            "seconds": 4,
+            "isBlockedApp": false,
+            "lastUsedAt": "2026-12-12T16:45:33"
+          },
+          {
+            "packageName": "com.google.android.youtube",
+            "appName": "YouTube",
+            "seconds": 1802,
+            "isBlockedApp": true,
+            "lastUsedAt": "2026-12-12T16:47:11"
+          }
+        ]
+      }
+    },
     {
       "id": "sess_1797067462872",
       "timestamp": "2026-12-12T16:24:22.872701",
