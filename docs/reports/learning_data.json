@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-12T22:23:53.105466",
+  "updatedAt": "2026-12-12T22:32:57.324717",
   "deviceMonitors": [
     {
       "deviceKey": "Will_vivo_V2109",
@@ -11,15 +11,15 @@
       "deviceModel": "V2109",
       "osVersion": "Android 13 (SDK 33)",
       "currentApp": "LockWill",
-      "lastSeenAt": "2026-12-12T22:23:50",
-      "remainingSeconds": 900,
+      "lastSeenAt": "2026-12-12T22:32:55",
+      "remainingSeconds": 1800,
       "apps": [
         {
           "packageName": "com.lockwill.app",
           "appName": "LockWill",
-          "seconds": 1307,
+          "seconds": 1665,
           "isBlockedApp": false,
-          "lastUsedAt": "2026-12-12T22:23:50"
+          "lastUsedAt": "2026-12-12T22:32:55"
         },
         {
           "packageName": "com.android.launcher3",
@@ -229,6 +229,126 @@
     }
   ],
   "sessions": [
+    {
+      "id": "sess_1797089576612",
+      "timestamp": "2026-12-12T22:32:56.612162",
+      "childName": "Will",
+      "age": 6,
+      "grade": 1,
+      "textbook": "Kết nối tri thức với cuộc sống",
+      "location": "Cam Ranh",
+      "deviceBrand": "vivo",
+      "deviceModel": "V2109",
+      "osVersion": "Android 13 (SDK 33)",
+      "totalQuestions": 29,
+      "firstTryCorrect": 23,
+      "wrongAttempts": 7,
+      "rewardMinutes": 15,
+      "subjectBreakdown": {
+        "Tiếng Việt": {
+          "correct": 6,
+          "wrong": 1
+        },
+        "Toán": {
+          "correct": 10,
+          "wrong": 2
+        },
+        "Đạo đức Lớp 1": {
+          "correct": 0,
+          "wrong": 1
+        },
+        "Tiếng Anh Lớp 1": {
+          "correct": 4,
+          "wrong": 1
+        },
+        "Đố vui Lớp 1": {
+          "correct": 2,
+          "wrong": 1
+        },
+        "Tự nhiên & Xã hội": {
+          "correct": 1,
+          "wrong": 0
+        }
+      },
+      "appUsageSnapshot": {
+        "date": "2026-12-12",
+        "remainingSeconds": 1800,
+        "currentApp": "LockWill",
+        "currentAppUpdatedAt": "2026-12-12T22:32:55",
+        "apps": [
+          {
+            "packageName": "com.lockwill.app",
+            "appName": "LockWill",
+            "seconds": 1665,
+            "isBlockedApp": false,
+            "lastUsedAt": "2026-12-12T22:32:55"
+          },
+          {
+            "packageName": "com.android.launcher3",
+            "appName": "Màn hình chính hệ thống",
+            "seconds": 25,
+            "isBlockedApp": false,
+            "lastUsedAt": "2026-12-12T21:42:46"
+          },
+          {
+            "packageName": "com.google.android.youtube",
+            "appName": "YouTube",
+            "seconds": 4062,
+            "isBlockedApp": true,
+            "lastUsedAt": "2026-12-12T22:20:03"
+          },
+          {
+            "packageName": "com.candyroom.clubcraft",
+            "appName": "Party Craft",
+            "seconds": 953,
+            "isBlockedApp": true,
+            "lastUsedAt": "2026-12-12T18:08:36"
+          },
+          {
+            "packageName": "com.vivo.browser",
+            "appName": "Trình duyệt",
+            "seconds": 2,
+            "isBlockedApp": false,
+            "lastUsedAt": "2026-12-12T16:53:09"
+          },
+          {
+            "packageName": "com.vivo.appstore",
+            "appName": "V-Appstore",
+            "seconds": 3,
+            "isBlockedApp": false,
+            "lastUsedAt": "2026-12-12T16:54:50"
+          },
+          {
+            "packageName": "com.cagames.racing.real.speed.cars.drive",
+            "appName": "Car Real Simulator",
+            "seconds": 1272,
+            "isBlockedApp": true,
+            "lastUsedAt": "2026-12-12T21:42:41"
+          },
+          {
+            "packageName": "com.facebook.katana",
+            "appName": "Facebook",
+            "seconds": 18,
+            "isBlockedApp": true,
+            "lastUsedAt": "2026-12-12T21:36:48"
+          },
+          {
+            "packageName": "com.android.vending",
+            "appName": "Cửa hàng Google Play",
+            "seconds": 2,
+            "isBlockedApp": true,
+            "lastUsedAt": "2026-12-12T17:58:37"
+          },
+          {
+            "packageName": "com.facebook.orca",
+            "appName": "Messenger",
+            "seconds": 2,
+            "isBlockedApp": false,
+            "lastUsedAt": "2026-12-12T19:21:44"
+          }
+        ]
+      }
+    },
     {
       "id": "sess_1797089032146",
       "timestamp": "2026-12-12T22:23:52.146246",
