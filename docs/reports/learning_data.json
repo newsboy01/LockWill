@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-13T15:42:55.060532",
+  "updatedAt": "2026-12-13T15:48:39.539797",
   "deviceMonitors": [
     {
       "deviceKey": "Will_vivo_V2109",
@@ -11,15 +11,15 @@
       "deviceModel": "V2109",
       "osVersion": "Android 13 (SDK 33)",
       "currentApp": "LockWill",
-      "lastSeenAt": "2026-12-13T15:42:53",
-      "remainingSeconds": 0,
+      "lastSeenAt": "2026-12-13T15:48:37",
+      "remainingSeconds": 900,
       "apps": [
         {
           "packageName": "com.android.launcher3",
           "appName": "Màn hình chính hệ thống",
-          "seconds": 146,
+          "seconds": 147,
           "isBlockedApp": false,
-          "lastUsedAt": "2026-12-13T11:08:56"
+          "lastUsedAt": "2026-12-13T15:44:13"
         },
         {
           "packageName": "com.facebook.katana",
@@ -38,9 +38,9 @@
         {
           "packageName": "com.lockwill.app",
           "appName": "LockWill",
-          "seconds": 1707,
+          "seconds": 1923,
           "isBlockedApp": false,
-          "lastUsedAt": "2026-12-13T15:42:53"
+          "lastUsedAt": "2026-12-13T15:48:37"
         },
         {
           "packageName": "com.cagames.racing.real.speed.cars.drive",
@@ -94,9 +94,9 @@
         {
           "packageName": "com.gta6.guidecheats",
           "appName": "GTA 6 Cheat Codes & Guide VI",
-          "seconds": 177,
+          "seconds": 186,
           "isBlockedApp": false,
-          "lastUsedAt": "2026-12-13T14:41:08"
+          "lastUsedAt": "2026-12-13T15:44:26"
         },
         {
           "packageName": "com.vivo.browser",
@@ -108,9 +108,9 @@
         {
           "packageName": "com.android.chrome",
           "appName": "Chrome",
-          "seconds": 49,
+          "seconds": 52,
           "isBlockedApp": false,
-          "lastUsedAt": "2026-12-13T14:41:11"
+          "lastUsedAt": "2026-12-13T15:44:30"
         },
         {
           "packageName": "com.candyroom.clubcraft",
@@ -264,6 +264,161 @@
     }
   ],
   "sessions": [
+    {
+      "id": "sess_1797151718255",
+      "timestamp": "2026-12-13T15:48:38.255713",
+      "childName": "Will",
+      "age": 6,
+      "grade": 1,
+      "textbook": "Kết nối tri thức với cuộc sống",
+      "location": "Cam Ranh",
+      "deviceBrand": "vivo",
+      "deviceModel": "V2109",
+      "osVersion": "Android 13 (SDK 33)",
+      "totalQuestions": 30,
+      "firstTryCorrect": 25,
+      "wrongAttempts": 6,
+      "rewardMinutes": 15,
+      "subjectBreakdown": {
+        "Toán": {
+          "correct": 11,
+          "wrong": 2
+        },
+        "Tiếng Việt": {
+          "correct": 8,
+          "wrong": 1
+        },
+        "Đố vui Lớp 1": {
+          "correct": 2,
+          "wrong": 0
+        },
+        "Tự nhiên & Xã hội": {
+          "correct": 1,
+          "wrong": 1
+        },
+        "Đạo đức Lớp 1": {
+          "correct": 1,
+          "wrong": 0
+        },
+        "Tiếng Anh Lớp 1": {
+          "correct": 2,
+          "wrong": 1
+        }
+      },
+      "appUsageSnapshot": {
+        "date": "2026-12-13",
+        "remainingSeconds": 900,
+        "currentApp": "LockWill",
+        "currentAppUpdatedAt": "2026-12-13T15:48:37",
+        "apps": [
+          {
+            "packageName": "com.android.launcher3",
+            "appName": "Màn hình chính hệ thống",
+            "seconds": 147,
+            "isBlockedApp": false,
+            "lastUsedAt": "2026-12-13T15:44:13"
+          },
+          {
+            "packageName": "com.facebook.katana",
+            "appName": "Facebook",
+            "seconds": 16,
+            "isBlockedApp": true,
+            "lastUsedAt": "2026-12-13T12:23:44"
+          },
+          {
+            "packageName": "com.google.android.youtube",
+            "appName": "YouTube",
+            "seconds": 7014,
+            "isBlockedApp": true,
+            "lastUsedAt": "2026-12-13T15:42:50"
+          },
+          {
+            "packageName": "com.lockwill.app",
+            "appName": "LockWill",
+            "seconds": 1923,
+            "isBlockedApp": false,
+            "lastUsedAt": "2026-12-13T15:48:37"
+          },
+          {
+            "packageName": "com.cagames.racing.real.speed.cars.drive",
+            "appName": "Car Real Simulator",
+            "seconds": 1120,
+            "isBlockedApp": true,
+            "lastUsedAt": "2026-12-13T14:46:13"
+          },
+          {
+            "packageName": "com.vivo.appstore",
+            "appName": "V-Appstore",
+            "seconds": 5,
+            "isBlockedApp": false,
+            "lastUsedAt": "2026-12-13T10:30:11"
+          },
+          {
+            "packageName": "com.android.vending",
+            "appName": "Cửa hàng Google Play",
+            "seconds": 22,
+            "isBlockedApp": true,
+            "lastUsedAt": "2026-12-13T10:27:10"
+          },
+          {
+            "packageName": "com.ig.moto.racing",
+            "appName": "Moto Rider, Bike Racing Games",
+            "seconds": 153,
+            "isBlockedApp": true,
+            "lastUsedAt": "2026-12-13T12:23:51"
+          },
+          {
+            "packageName": "com.aot.videos.live.creator",
+            "appName": "Grand Miami Gangster Theft",
+            "seconds": 311,
+            "isBlockedApp": false,
+            "lastUsedAt": "2026-12-13T10:27:02"
+          },
+          {
+            "packageName": "com.google.android.permissioncontroller",
+            "appName": "Trình điều khiển quyền",
+            "seconds": 6,
+            "isBlockedApp": false,
+            "lastUsedAt": "2026-12-13T10:30:42"
+          },
+          {
+            "packageName": "android",
+            "appName": "Hệ thống Android",
+            "seconds": 3,
+            "isBlockedApp": false,
+            "lastUsedAt": "2026-12-13T10:30:15"
+          },
+          {
+            "packageName": "com.gta6.guidecheats",
+            "appName": "GTA 6 Cheat Codes & Guide VI",
+            "seconds": 186,
+            "isBlockedApp": false,
+            "lastUsedAt": "2026-12-13T15:44:26"
+          },
+          {
+            "packageName": "com.vivo.browser",
+            "appName": "Trình duyệt",
+            "seconds": 9,
+            "isBlockedApp": false,
+            "lastUsedAt": "2026-12-13T10:30:36"
+          },
+          {
+            "packageName": "com.android.chrome",
+            "appName": "Chrome",
+            "seconds": 52,
+            "isBlockedApp": false,
+            "lastUsedAt": "2026-12-13T15:44:30"
+          },
+          {
+            "packageName": "com.candyroom.clubcraft",
+            "appName": "Party Craft",
+            "seconds": 700,
+            "isBlockedApp": true,
+            "lastUsedAt": "2026-12-13T14:41:02"
+          }
+        ]
+      }
+    },
     {
       "id": "sess_1797150000545",
       "timestamp": "2026-12-13T15:20:00.545541",
