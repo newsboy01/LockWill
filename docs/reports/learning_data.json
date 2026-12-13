@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-13T07:23:56.126376",
+  "updatedAt": "2026-12-13T08:10:35.288735",
   "deviceMonitors": [
     {
       "deviceKey": "Will_vivo_V2109",
@@ -11,36 +11,57 @@
       "deviceModel": "V2109",
       "osVersion": "Android 13 (SDK 33)",
       "currentApp": "LockWill",
-      "lastSeenAt": "2026-12-13T07:23:54",
-      "remainingSeconds": 4500,
+      "lastSeenAt": "2026-12-13T08:10:33",
+      "remainingSeconds": 3710,
       "apps": [
         {
           "packageName": "com.android.launcher3",
           "appName": "Màn hình chính hệ thống",
-          "seconds": 57,
+          "seconds": 70,
           "isBlockedApp": false,
-          "lastUsedAt": "2026-12-13T06:57:15"
+          "lastUsedAt": "2026-12-13T08:07:15"
         },
         {
           "packageName": "com.facebook.katana",
           "appName": "Facebook",
-          "seconds": 3,
+          "seconds": 5,
           "isBlockedApp": true,
-          "lastUsedAt": "2026-12-13T06:44:37"
+          "lastUsedAt": "2026-12-13T07:27:53"
         },
         {
           "packageName": "com.google.android.youtube",
           "appName": "YouTube",
-          "seconds": 898,
+          "seconds": 2429,
           "isBlockedApp": true,
-          "lastUsedAt": "2026-12-13T07:07:34"
+          "lastUsedAt": "2026-12-13T08:06:34"
         },
         {
           "packageName": "com.lockwill.app",
           "appName": "LockWill",
-          "seconds": 651,
+          "seconds": 795,
           "isBlockedApp": false,
-          "lastUsedAt": "2026-12-13T07:23:54"
+          "lastUsedAt": "2026-12-13T08:10:33"
+        },
+        {
+          "packageName": "com.cagames.racing.real.speed.cars.drive",
+          "appName": "Car Real Simulator",
+          "seconds": 157,
+          "isBlockedApp": true,
+          "lastUsedAt": "2026-12-13T08:07:08"
+        },
+        {
+          "packageName": "com.vivo.appstore",
+          "appName": "V-Appstore",
+          "seconds": 2,
+          "isBlockedApp": false,
+          "lastUsedAt": "2026-12-13T08:07:10"
+        },
+        {
+          "packageName": "com.android.vending",
+          "appName": "Cửa hàng Google Play",
+          "seconds": 3,
+          "isBlockedApp": true,
+          "lastUsedAt": "2026-12-13T08:07:19"
         }
       ]
     },
@@ -187,6 +208,105 @@
     }
   ],
   "sessions": [
+    {
+      "id": "sess_1797124234299",
+      "timestamp": "2026-12-13T08:10:34.299816",
+      "childName": "Will",
+      "age": 6,
+      "grade": 1,
+      "textbook": "Kết nối tri thức với cuộc sống",
+      "location": "Cam Ranh",
+      "deviceBrand": "vivo",
+      "deviceModel": "V2109",
+      "osVersion": "Android 13 (SDK 33)",
+      "totalQuestions": 25,
+      "firstTryCorrect": 11,
+      "wrongAttempts": 22,
+      "rewardMinutes": 15,
+      "subjectBreakdown": {
+        "Toán": {
+          "correct": 3,
+          "wrong": 7
+        },
+        "Tự nhiên & Xã hội": {
+          "correct": 1,
+          "wrong": 2
+        },
+        "Đố vui Lớp 1": {
+          "correct": 2,
+          "wrong": 1
+        },
+        "Tiếng Anh Lớp 1": {
+          "correct": 2,
+          "wrong": 2
+        },
+        "Tiếng Việt": {
+          "correct": 2,
+          "wrong": 2
+        },
+        "Đạo đức Lớp 1": {
+          "correct": 1,
+          "wrong": 0
+        }
+      },
+      "appUsageSnapshot": {
+        "date": "2026-12-13",
+        "remainingSeconds": 3710,
+        "currentApp": "LockWill",
+        "currentAppUpdatedAt": "2026-12-13T08:10:33",
+        "apps": [
+          {
+            "packageName": "com.android.launcher3",
+            "appName": "Màn hình chính hệ thống",
+            "seconds": 70,
+            "isBlockedApp": false,
+            "lastUsedAt": "2026-12-13T08:07:15"
+          },
+          {
+            "packageName": "com.facebook.katana",
+            "appName": "Facebook",
+            "seconds": 5,
+            "isBlockedApp": true,
+            "lastUsedAt": "2026-12-13T07:27:53"
+          },
+          {
+            "packageName": "com.google.android.youtube",
+            "appName": "YouTube",
+            "seconds": 2429,
+            "isBlockedApp": true,
+            "lastUsedAt": "2026-12-13T08:06:34"
+          },
+          {
+            "packageName": "com.lockwill.app",
+            "appName": "LockWill",
+            "seconds": 795,
+            "isBlockedApp": false,
+            "lastUsedAt": "2026-12-13T08:10:33"
+          },
+          {
+            "packageName": "com.cagames.racing.real.speed.cars.drive",
+            "appName": "Car Real Simulator",
+            "seconds": 157,
+            "isBlockedApp": true,
+            "lastUsedAt": "2026-12-13T08:07:08"
+          },
+          {
+            "packageName": "com.vivo.appstore",
+            "appName": "V-Appstore",
+            "seconds": 2,
+            "isBlockedApp": false,
+            "lastUsedAt": "2026-12-13T08:07:10"
+          },
+          {
+            "packageName": "com.android.vending",
+            "appName": "Cửa hàng Google Play",
+            "seconds": 3,
+            "isBlockedApp": true,
+            "lastUsedAt": "2026-12-13T08:07:19"
+          }
+        ]
+      }
+    },
     {
       "id": "sess_1797121435402",
       "timestamp": "2026-12-13T07:23:55.402311",
