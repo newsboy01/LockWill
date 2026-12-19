@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-19T11:07:27.388286",
+  "updatedAt": "2026-12-19T13:32:16.780182",
   "deviceMonitors": [
     {
       "deviceKey": "Will_vivo_V2109",
@@ -11,22 +11,22 @@
       "deviceModel": "V2109",
       "osVersion": "Android 13 (SDK 33)",
       "currentApp": "LockWill",
-      "lastSeenAt": "2026-12-19T11:07:25",
-      "remainingSeconds": 5449,
+      "lastSeenAt": "2026-12-19T13:32:15",
+      "remainingSeconds": 900,
       "apps": [
         {
           "packageName": "com.lockwill.app",
           "appName": "LockWill",
-          "seconds": 864,
+          "seconds": 1118,
           "isBlockedApp": false,
-          "lastUsedAt": "2026-12-19T11:07:25"
+          "lastUsedAt": "2026-12-19T13:32:15"
         },
         {
           "packageName": "com.android.launcher3",
           "appName": "Màn hình chính hệ thống",
-          "seconds": 133,
+          "seconds": 143,
           "isBlockedApp": false,
-          "lastUsedAt": "2026-12-19T11:04:20"
+          "lastUsedAt": "2026-12-19T13:21:16"
         },
         {
           "packageName": "com.facebook.orca",
@@ -66,16 +66,23 @@
         {
           "packageName": "com.google.android.youtube",
           "appName": "YouTube",
-          "seconds": 851,
+          "seconds": 6298,
           "isBlockedApp": true,
-          "lastUsedAt": "2026-12-19T11:03:39"
+          "lastUsedAt": "2026-12-19T13:25:56"
         },
         {
           "packageName": "com.android.vending",
           "appName": "Cửa hàng Google Play",
-          "seconds": 49,
+          "seconds": 61,
           "isBlockedApp": true,
-          "lastUsedAt": "2026-12-19T11:04:24"
+          "lastUsedAt": "2026-12-19T11:14:55"
+        },
+        {
+          "packageName": "com.facebook.katana",
+          "appName": "Facebook",
+          "seconds": 3,
+          "isBlockedApp": true,
+          "lastUsedAt": "2026-12-19T13:21:13"
         }
       ]
     },
@@ -222,6 +229,126 @@
     }
   ],
   "sessions": [
+    {
+      "id": "sess_1797661935918",
+      "timestamp": "2026-12-19T13:32:15.918298",
+      "childName": "Will",
+      "age": 6,
+      "grade": 1,
+      "textbook": "Kết nối tri thức với cuộc sống",
+      "location": "Cam Ranh",
+      "deviceBrand": "vivo",
+      "deviceModel": "V2109",
+      "osVersion": "Android 13 (SDK 33)",
+      "totalQuestions": 27,
+      "firstTryCorrect": 17,
+      "wrongAttempts": 11,
+      "rewardMinutes": 15,
+      "subjectBreakdown": {
+        "Đố vui Lớp 1": {
+          "correct": 1,
+          "wrong": 2
+        },
+        "Toán": {
+          "correct": 8,
+          "wrong": 2
+        },
+        "Tiếng Việt": {
+          "correct": 3,
+          "wrong": 2
+        },
+        "Đạo đức Lớp 1": {
+          "correct": 0,
+          "wrong": 1
+        },
+        "Tiếng Anh Lớp 1": {
+          "correct": 3,
+          "wrong": 3
+        },
+        "Tự nhiên & Xã hội": {
+          "correct": 2,
+          "wrong": 0
+        }
+      },
+      "appUsageSnapshot": {
+        "date": "2026-12-19",
+        "remainingSeconds": 900,
+        "currentApp": "LockWill",
+        "currentAppUpdatedAt": "2026-12-19T13:32:15",
+        "apps": [
+          {
+            "packageName": "com.lockwill.app",
+            "appName": "LockWill",
+            "seconds": 1118,
+            "isBlockedApp": false,
+            "lastUsedAt": "2026-12-19T13:32:15"
+          },
+          {
+            "packageName": "com.android.launcher3",
+            "appName": "Màn hình chính hệ thống",
+            "seconds": 143,
+            "isBlockedApp": false,
+            "lastUsedAt": "2026-12-19T13:21:16"
+          },
+          {
+            "packageName": "com.facebook.orca",
+            "appName": "Messenger",
+            "seconds": 5,
+            "isBlockedApp": false,
+            "lastUsedAt": "2026-12-19T04:46:15"
+          },
+          {
+            "packageName": "com.android.camera",
+            "appName": "Máy ảnh",
+            "seconds": 7,
+            "isBlockedApp": false,
+            "lastUsedAt": "2026-12-19T04:46:40"
+          },
+          {
+            "packageName": "com.android.mms",
+            "appName": "Tin nhắn",
+            "seconds": 12,
+            "isBlockedApp": false,
+            "lastUsedAt": "2026-12-19T04:47:15"
+          },
+          {
+            "packageName": "com.google.android.photopicker",
+            "appName": "Ảnh và video",
+            "seconds": 1,
+            "isBlockedApp": false,
+            "lastUsedAt": "2026-12-19T04:47:05"
+          },
+          {
+            "packageName": "com.google.android.documentsui",
+            "appName": "Files",
+            "seconds": 1,
+            "isBlockedApp": false,
+            "lastUsedAt": "2026-12-19T04:47:06"
+          },
+          {
+            "packageName": "com.google.android.youtube",
+            "appName": "YouTube",
+            "seconds": 6298,
+            "isBlockedApp": true,
+            "lastUsedAt": "2026-12-19T13:25:56"
+          },
+          {
+            "packageName": "com.android.vending",
+            "appName": "Cửa hàng Google Play",
+            "seconds": 61,
+            "isBlockedApp": true,
+            "lastUsedAt": "2026-12-19T11:14:55"
+          },
+          {
+            "packageName": "com.facebook.katana",
+            "appName": "Facebook",
+            "seconds": 3,
+            "isBlockedApp": true,
+            "lastUsedAt": "2026-12-19T13:21:13"
+          }
+        ]
+      }
+    },
     {
       "id": "sess_1797653246516",
       "timestamp": "2026-12-19T11:07:26.516058",
