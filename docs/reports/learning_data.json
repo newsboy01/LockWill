@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-20T10:57:58.164694",
+  "updatedAt": "2026-12-20T11:22:51.937295",
   "deviceMonitors": [
     {
       "deviceKey": "Will_vivo_V2109",
@@ -11,36 +11,36 @@
       "deviceModel": "V2109",
       "osVersion": "Android 13 (SDK 33)",
       "currentApp": "LockWill",
-      "lastSeenAt": "2026-12-20T10:57:56",
+      "lastSeenAt": "2026-12-20T11:22:49",
       "remainingSeconds": 900,
       "apps": [
         {
           "packageName": "com.google.android.youtube",
           "appName": "YouTube",
-          "seconds": 2174,
+          "seconds": 2884,
           "isBlockedApp": true,
-          "lastUsedAt": "2026-12-20T10:55:55"
+          "lastUsedAt": "2026-12-20T11:15:57"
         },
         {
           "packageName": "com.lockwill.app",
           "appName": "LockWill",
-          "seconds": 227,
+          "seconds": 306,
           "isBlockedApp": false,
-          "lastUsedAt": "2026-12-20T10:57:56"
+          "lastUsedAt": "2026-12-20T11:22:49"
         },
         {
           "packageName": "com.android.launcher3",
           "appName": "Màn hình chính hệ thống",
-          "seconds": 14,
+          "seconds": 22,
           "isBlockedApp": false,
-          "lastUsedAt": "2026-12-20T10:46:31"
+          "lastUsedAt": "2026-12-20T11:18:33"
         },
         {
           "packageName": "com.candyroom.clubcraft",
           "appName": "Party Craft",
-          "seconds": 527,
+          "seconds": 718,
           "isBlockedApp": true,
-          "lastUsedAt": "2026-12-20T10:46:23"
+          "lastUsedAt": "2026-12-20T11:20:55"
         },
         {
           "packageName": "com.google.android.permissioncontroller",
@@ -208,6 +208,101 @@
     }
   ],
   "sessions": [
+    {
+      "id": "sess_1797740570939",
+      "timestamp": "2026-12-20T11:22:50.939712",
+      "childName": "Will",
+      "age": 6,
+      "grade": 1,
+      "textbook": "Kết nối tri thức với cuộc sống",
+      "location": "Cam Ranh",
+      "deviceBrand": "vivo",
+      "deviceModel": "V2109",
+      "osVersion": "Android 13 (SDK 33)",
+      "totalQuestions": 21,
+      "firstTryCorrect": 19,
+      "wrongAttempts": 4,
+      "rewardMinutes": 15,
+      "subjectBreakdown": {
+        "Toán": {
+          "correct": 8,
+          "wrong": 1
+        },
+        "Tiếng Anh Lớp 1": {
+          "correct": 3,
+          "wrong": 0
+        },
+        "Tiếng Việt": {
+          "correct": 3,
+          "wrong": 1
+        },
+        "Đạo đức Lớp 1": {
+          "correct": 2,
+          "wrong": 0
+        },
+        "Tự nhiên & Xã hội": {
+          "correct": 3,
+          "wrong": 0
+        }
+      },
+      "appUsageSnapshot": {
+        "date": "2026-12-20",
+        "remainingSeconds": 900,
+        "currentApp": "LockWill",
+        "currentAppUpdatedAt": "2026-12-20T11:22:49",
+        "apps": [
+          {
+            "packageName": "com.google.android.youtube",
+            "appName": "YouTube",
+            "seconds": 2884,
+            "isBlockedApp": true,
+            "lastUsedAt": "2026-12-20T11:15:57"
+          },
+          {
+            "packageName": "com.lockwill.app",
+            "appName": "LockWill",
+            "seconds": 306,
+            "isBlockedApp": false,
+            "lastUsedAt": "2026-12-20T11:22:49"
+          },
+          {
+            "packageName": "com.android.launcher3",
+            "appName": "Màn hình chính hệ thống",
+            "seconds": 22,
+            "isBlockedApp": false,
+            "lastUsedAt": "2026-12-20T11:18:33"
+          },
+          {
+            "packageName": "com.candyroom.clubcraft",
+            "appName": "Party Craft",
+            "seconds": 718,
+            "isBlockedApp": true,
+            "lastUsedAt": "2026-12-20T11:20:55"
+          },
+          {
+            "packageName": "com.google.android.permissioncontroller",
+            "appName": "Trình điều khiển quyền",
+            "seconds": 2,
+            "isBlockedApp": false,
+            "lastUsedAt": "2026-12-20T10:32:58"
+          },
+          {
+            "packageName": "com.android.settings",
+            "appName": "Cài đặt",
+            "seconds": 1,
+            "isBlockedApp": false,
+            "lastUsedAt": "2026-12-20T10:39:26"
+          },
+          {
+            "packageName": "com.android.vending",
+            "appName": "Cửa hàng Google Play",
+            "seconds": 5,
+            "isBlockedApp": true,
+            "lastUsedAt": "2026-12-20T10:46:25"
+          }
+        ]
+      }
+    },
     {
       "id": "sess_1797739077447",
       "timestamp": "2026-12-20T10:57:57.447110",
