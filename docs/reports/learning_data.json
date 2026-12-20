@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-19T22:10:56.675741",
+  "updatedAt": "2026-12-20T08:17:03.452071",
   "deviceMonitors": [
     {
       "deviceKey": "Will_vivo_V2109",
@@ -11,92 +11,22 @@
       "deviceModel": "V2109",
       "osVersion": "Android 13 (SDK 33)",
       "currentApp": "LockWill",
-      "lastSeenAt": "2026-12-19T22:10:55",
+      "lastSeenAt": "2026-12-20T08:17:02",
       "remainingSeconds": 900,
       "apps": [
         {
-          "packageName": "com.lockwill.app",
-          "appName": "LockWill",
-          "seconds": 1592,
-          "isBlockedApp": false,
-          "lastUsedAt": "2026-12-19T22:10:55"
-        },
-        {
-          "packageName": "com.android.launcher3",
-          "appName": "Màn hình chính hệ thống",
-          "seconds": 222,
-          "isBlockedApp": false,
-          "lastUsedAt": "2026-12-19T22:10:41"
-        },
-        {
-          "packageName": "com.facebook.orca",
-          "appName": "Messenger",
-          "seconds": 5,
-          "isBlockedApp": false,
-          "lastUsedAt": "2026-12-19T04:46:15"
-        },
-        {
-          "packageName": "com.android.camera",
-          "appName": "Máy ảnh",
-          "seconds": 7,
-          "isBlockedApp": false,
-          "lastUsedAt": "2026-12-19T04:46:40"
-        },
-        {
-          "packageName": "com.android.mms",
-          "appName": "Tin nhắn",
-          "seconds": 12,
-          "isBlockedApp": false,
-          "lastUsedAt": "2026-12-19T04:47:15"
-        },
-        {
-          "packageName": "com.google.android.photopicker",
-          "appName": "Ảnh và video",
-          "seconds": 1,
-          "isBlockedApp": false,
-          "lastUsedAt": "2026-12-19T04:47:05"
-        },
-        {
-          "packageName": "com.google.android.documentsui",
-          "appName": "Files",
-          "seconds": 1,
-          "isBlockedApp": false,
-          "lastUsedAt": "2026-12-19T04:47:06"
-        },
-        {
           "packageName": "com.google.android.youtube",
           "appName": "YouTube",
-          "seconds": 6788,
+          "seconds": 901,
           "isBlockedApp": true,
-          "lastUsedAt": "2026-12-19T22:06:48"
+          "lastUsedAt": "2026-12-20T08:15:16"
         },
         {
-          "packageName": "com.android.vending",
-          "appName": "Cửa hàng Google Play",
-          "seconds": 65,
-          "isBlockedApp": true,
-          "lastUsedAt": "2026-12-19T20:20:03"
-        },
-        {
-          "packageName": "com.facebook.katana",
-          "appName": "Facebook",
-          "seconds": 4,
-          "isBlockedApp": true,
-          "lastUsedAt": "2026-12-19T22:10:43"
-        },
-        {
-          "packageName": "com.candyroom.clubcraft",
-          "appName": "Party Craft",
-          "seconds": 1311,
-          "isBlockedApp": true,
-          "lastUsedAt": "2026-12-19T21:55:18"
-        },
-        {
-          "packageName": "com.android.settings",
-          "appName": "Cài đặt",
-          "seconds": 8,
+          "packageName": "com.lockwill.app",
+          "appName": "LockWill",
+          "seconds": 70,
           "isBlockedApp": false,
-          "lastUsedAt": "2026-12-19T19:38:54"
+          "lastUsedAt": "2026-12-20T08:17:02"
         }
       ]
     },
@@ -243,6 +173,62 @@
     }
   ],
   "sessions": [
+    {
+      "id": "sess_1797729422672",
+      "timestamp": "2026-12-20T08:17:02.672835",
+      "childName": "Will",
+      "age": 6,
+      "grade": 1,
+      "textbook": "Kết nối tri thức với cuộc sống",
+      "location": "Cam Ranh",
+      "deviceBrand": "vivo",
+      "deviceModel": "V2109",
+      "osVersion": "Android 13 (SDK 33)",
+      "totalQuestions": 15,
+      "firstTryCorrect": 14,
+      "wrongAttempts": 1,
+      "rewardMinutes": 15,
+      "subjectBreakdown": {
+        "Toán": {
+          "correct": 6,
+          "wrong": 0
+        },
+        "Tiếng Việt": {
+          "correct": 4,
+          "wrong": 0
+        },
+        "Tiếng Anh Lớp 1": {
+          "correct": 3,
+          "wrong": 1
+        },
+        "Tự nhiên & Xã hội": {
+          "correct": 1,
+          "wrong": 0
+        }
+      },
+      "appUsageSnapshot": {
+        "date": "2026-12-20",
+        "remainingSeconds": 900,
+        "currentApp": "LockWill",
+        "currentAppUpdatedAt": "2026-12-20T08:17:02",
+        "apps": [
+          {
+            "packageName": "com.google.android.youtube",
+            "appName": "YouTube",
+            "seconds": 901,
+            "isBlockedApp": true,
+            "lastUsedAt": "2026-12-20T08:15:16"
+          },
+          {
+            "packageName": "com.lockwill.app",
+            "appName": "LockWill",
+            "seconds": 70,
+            "isBlockedApp": false,
+            "lastUsedAt": "2026-12-20T08:17:02"
+          }
+        ]
+      }
+    },
     {
       "id": "sess_1797693055826",
       "timestamp": "2026-12-19T22:10:55.826445",
