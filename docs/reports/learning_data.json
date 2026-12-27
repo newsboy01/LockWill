@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-27T10:10:52.126832",
+  "updatedAt": "2026-12-27T10:36:33.921903",
   "deviceMonitors": [
     {
       "deviceKey": "Will_vivo_V2109",
@@ -11,36 +11,36 @@
       "deviceModel": "V2109",
       "osVersion": "Android 13 (SDK 33)",
       "currentApp": "LockWill",
-      "lastSeenAt": "2026-12-27T10:10:49",
+      "lastSeenAt": "2026-12-27T10:36:31",
       "remainingSeconds": 900,
       "apps": [
         {
           "packageName": "com.lockwill.app",
           "appName": "LockWill",
-          "seconds": 188,
+          "seconds": 280,
           "isBlockedApp": false,
-          "lastUsedAt": "2026-12-27T10:10:49"
+          "lastUsedAt": "2026-12-27T10:36:31"
         },
         {
           "packageName": "com.android.launcher3",
           "appName": "Màn hình chính hệ thống",
-          "seconds": 27,
+          "seconds": 34,
           "isBlockedApp": false,
-          "lastUsedAt": "2026-12-27T08:14:19"
+          "lastUsedAt": "2026-12-27T10:33:07"
         },
         {
           "packageName": "com.google.android.youtube",
           "appName": "YouTube",
-          "seconds": 1654,
+          "seconds": 2556,
           "isBlockedApp": true,
-          "lastUsedAt": "2026-12-27T08:11:49"
+          "lastUsedAt": "2026-12-27T10:34:19"
         },
         {
           "packageName": "com.vivo.browser",
           "appName": "Trình duyệt",
-          "seconds": 4,
+          "seconds": 22,
           "isBlockedApp": false,
-          "lastUsedAt": "2026-12-27T07:45:26"
+          "lastUsedAt": "2026-12-27T10:34:14"
         },
         {
           "packageName": "com.candyroom.clubcraft",
@@ -48,6 +48,13 @@
           "seconds": 146,
           "isBlockedApp": true,
           "lastUsedAt": "2026-12-27T08:15:31"
+        },
+        {
+          "packageName": "com.vivo.appstore",
+          "appName": "V-Appstore",
+          "seconds": 2,
+          "isBlockedApp": false,
+          "lastUsedAt": "2026-12-27T10:15:03"
         }
       ]
     },
@@ -194,6 +201,90 @@
     }
   ],
   "sessions": [
+    {
+      "id": "sess_1798342593044",
+      "timestamp": "2026-12-27T10:36:33.044532",
+      "childName": "Will",
+      "age": 6,
+      "grade": 1,
+      "textbook": "Kết nối tri thức với cuộc sống",
+      "location": "Cam Ranh",
+      "deviceBrand": "vivo",
+      "deviceModel": "V2109",
+      "osVersion": "Android 13 (SDK 33)",
+      "totalQuestions": 19,
+      "firstTryCorrect": 11,
+      "wrongAttempts": 12,
+      "rewardMinutes": 15,
+      "subjectBreakdown": {
+        "Toán": {
+          "correct": 7,
+          "wrong": 2
+        },
+        "Tiếng Việt": {
+          "correct": 3,
+          "wrong": 4
+        },
+        "Đố vui Lớp 1": {
+          "correct": 1,
+          "wrong": 0
+        },
+        "Tiếng Anh Lớp 1": {
+          "correct": 0,
+          "wrong": 2
+        }
+      },
+      "appUsageSnapshot": {
+        "date": "2026-12-27",
+        "remainingSeconds": 900,
+        "currentApp": "LockWill",
+        "currentAppUpdatedAt": "2026-12-27T10:36:31",
+        "apps": [
+          {
+            "packageName": "com.lockwill.app",
+            "appName": "LockWill",
+            "seconds": 280,
+            "isBlockedApp": false,
+            "lastUsedAt": "2026-12-27T10:36:31"
+          },
+          {
+            "packageName": "com.android.launcher3",
+            "appName": "Màn hình chính hệ thống",
+            "seconds": 34,
+            "isBlockedApp": false,
+            "lastUsedAt": "2026-12-27T10:33:07"
+          },
+          {
+            "packageName": "com.google.android.youtube",
+            "appName": "YouTube",
+            "seconds": 2556,
+            "isBlockedApp": true,
+            "lastUsedAt": "2026-12-27T10:34:19"
+          },
+          {
+            "packageName": "com.vivo.browser",
+            "appName": "Trình duyệt",
+            "seconds": 22,
+            "isBlockedApp": false,
+            "lastUsedAt": "2026-12-27T10:34:14"
+          },
+          {
+            "packageName": "com.candyroom.clubcraft",
+            "appName": "Party Craft",
+            "seconds": 146,
+            "isBlockedApp": true,
+            "lastUsedAt": "2026-12-27T08:15:31"
+          },
+          {
+            "packageName": "com.vivo.appstore",
+            "appName": "V-Appstore",
+            "seconds": 2,
+            "isBlockedApp": false,
+            "lastUsedAt": "2026-12-27T10:15:03"
+          }
+        ]
+      }
+    },
     {
       "id": "sess_1798334263168",
       "timestamp": "2026-12-27T08:17:43.168079",
