@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-27T17:03:11.882944",
+  "updatedAt": "2026-12-27T17:32:50.725114",
   "deviceMonitors": [
     {
       "deviceKey": "Will_vivo_V2109",
@@ -11,15 +11,15 @@
       "deviceModel": "V2109",
       "osVersion": "Android 13 (SDK 33)",
       "currentApp": "LockWill",
-      "lastSeenAt": "2026-12-27T17:03:10",
+      "lastSeenAt": "2026-12-27T17:32:47",
       "remainingSeconds": 900,
       "apps": [
         {
           "packageName": "com.lockwill.app",
           "appName": "LockWill",
-          "seconds": 919,
+          "seconds": 1195,
           "isBlockedApp": false,
-          "lastUsedAt": "2026-12-27T17:03:10"
+          "lastUsedAt": "2026-12-27T17:32:47"
         },
         {
           "packageName": "com.android.launcher3",
@@ -31,9 +31,9 @@
         {
           "packageName": "com.google.android.youtube",
           "appName": "YouTube",
-          "seconds": 5689,
+          "seconds": 6589,
           "isBlockedApp": true,
-          "lastUsedAt": "2026-12-27T16:58:44"
+          "lastUsedAt": "2026-12-27T17:25:55"
         },
         {
           "packageName": "com.vivo.browser",
@@ -208,6 +208,105 @@
     }
   ],
   "sessions": [
+    {
+      "id": "sess_1798367568693",
+      "timestamp": "2026-12-27T17:32:48.693845",
+      "childName": "Will",
+      "age": 6,
+      "grade": 1,
+      "textbook": "Kết nối tri thức với cuộc sống",
+      "location": "Cam Ranh",
+      "deviceBrand": "vivo",
+      "deviceModel": "V2109",
+      "osVersion": "Android 13 (SDK 33)",
+      "totalQuestions": 29,
+      "firstTryCorrect": 19,
+      "wrongAttempts": 16,
+      "rewardMinutes": 15,
+      "subjectBreakdown": {
+        "Toán": {
+          "correct": 7,
+          "wrong": 3
+        },
+        "Đạo đức Lớp 1": {
+          "correct": 1,
+          "wrong": 0
+        },
+        "Tiếng Việt": {
+          "correct": 6,
+          "wrong": 3
+        },
+        "Tiếng Anh Lớp 1": {
+          "correct": 3,
+          "wrong": 3
+        },
+        "Tự nhiên & Xã hội": {
+          "correct": 1,
+          "wrong": 1
+        },
+        "Đố vui Lớp 1": {
+          "correct": 1,
+          "wrong": 0
+        }
+      },
+      "appUsageSnapshot": {
+        "date": "2026-12-27",
+        "remainingSeconds": 900,
+        "currentApp": "LockWill",
+        "currentAppUpdatedAt": "2026-12-27T17:32:47",
+        "apps": [
+          {
+            "packageName": "com.lockwill.app",
+            "appName": "LockWill",
+            "seconds": 1195,
+            "isBlockedApp": false,
+            "lastUsedAt": "2026-12-27T17:32:47"
+          },
+          {
+            "packageName": "com.android.launcher3",
+            "appName": "Màn hình chính hệ thống",
+            "seconds": 60,
+            "isBlockedApp": false,
+            "lastUsedAt": "2026-12-27T16:22:24"
+          },
+          {
+            "packageName": "com.google.android.youtube",
+            "appName": "YouTube",
+            "seconds": 6589,
+            "isBlockedApp": true,
+            "lastUsedAt": "2026-12-27T17:25:55"
+          },
+          {
+            "packageName": "com.vivo.browser",
+            "appName": "Trình duyệt",
+            "seconds": 27,
+            "isBlockedApp": false,
+            "lastUsedAt": "2026-12-27T16:22:14"
+          },
+          {
+            "packageName": "com.candyroom.clubcraft",
+            "appName": "Party Craft",
+            "seconds": 617,
+            "isBlockedApp": true,
+            "lastUsedAt": "2026-12-27T15:55:44"
+          },
+          {
+            "packageName": "com.vivo.appstore",
+            "appName": "V-Appstore",
+            "seconds": 2,
+            "isBlockedApp": false,
+            "lastUsedAt": "2026-12-27T10:15:03"
+          },
+          {
+            "packageName": "com.android.vending",
+            "appName": "Cửa hàng Google Play",
+            "seconds": 13,
+            "isBlockedApp": true,
+            "lastUsedAt": "2026-12-27T16:22:23"
+          }
+        ]
+      }
+    },
     {
       "id": "sess_1798365791058",
       "timestamp": "2026-12-27T17:03:11.058201",
