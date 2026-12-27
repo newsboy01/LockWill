@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-20T18:41:36.685212",
+  "updatedAt": "2026-12-27T07:28:59.840326",
   "deviceMonitors": [
     {
       "deviceKey": "Will_vivo_V2109",
@@ -11,64 +11,15 @@
       "deviceModel": "V2109",
       "osVersion": "Android 13 (SDK 33)",
       "currentApp": "LockWill",
-      "lastSeenAt": "2026-12-20T18:41:35",
-      "remainingSeconds": 900,
+      "lastSeenAt": "2026-12-27T07:28:57",
+      "remainingSeconds": 1800,
       "apps": [
-        {
-          "packageName": "com.google.android.youtube",
-          "appName": "YouTube",
-          "seconds": 5808,
-          "isBlockedApp": true,
-          "lastUsedAt": "2026-12-20T18:00:29"
-        },
         {
           "packageName": "com.lockwill.app",
           "appName": "LockWill",
-          "seconds": 1293,
+          "seconds": 78,
           "isBlockedApp": false,
-          "lastUsedAt": "2026-12-20T18:41:35"
-        },
-        {
-          "packageName": "com.android.launcher3",
-          "appName": "Màn hình chính hệ thống",
-          "seconds": 61,
-          "isBlockedApp": false,
-          "lastUsedAt": "2026-12-20T17:57:28"
-        },
-        {
-          "packageName": "com.candyroom.clubcraft",
-          "appName": "Party Craft",
-          "seconds": 3200,
-          "isBlockedApp": true,
-          "lastUsedAt": "2026-12-20T17:57:27"
-        },
-        {
-          "packageName": "com.google.android.permissioncontroller",
-          "appName": "Trình điều khiển quyền",
-          "seconds": 2,
-          "isBlockedApp": false,
-          "lastUsedAt": "2026-12-20T10:32:58"
-        },
-        {
-          "packageName": "com.android.settings",
-          "appName": "Cài đặt",
-          "seconds": 1,
-          "isBlockedApp": false,
-          "lastUsedAt": "2026-12-20T10:39:26"
-        },
-        {
-          "packageName": "com.android.vending",
-          "appName": "Cửa hàng Google Play",
-          "seconds": 12,
-          "isBlockedApp": true,
-          "lastUsedAt": "2026-12-20T12:37:04"
-        },
-        {
-          "packageName": "com.google.android.googlequicksearchbox",
-          "appName": "Google",
-          "seconds": 4,
-          "isBlockedApp": false,
-          "lastUsedAt": "2026-12-20T12:24:51"
+          "lastUsedAt": "2026-12-27T07:28:57"
         }
       ]
     },
@@ -215,6 +166,59 @@
     }
   ],
   "sessions": [
+    {
+      "id": "sess_1798331339101",
+      "timestamp": "2026-12-27T07:28:59.101709",
+      "childName": "Will",
+      "age": 6,
+      "grade": 1,
+      "textbook": "Kết nối tri thức với cuộc sống",
+      "location": "Cam Ranh",
+      "deviceBrand": "vivo",
+      "deviceModel": "V2109",
+      "osVersion": "Android 13 (SDK 33)",
+      "totalQuestions": 15,
+      "firstTryCorrect": 12,
+      "wrongAttempts": 3,
+      "rewardMinutes": 15,
+      "subjectBreakdown": {
+        "Tiếng Anh Lớp 1": {
+          "correct": 4,
+          "wrong": 0
+        },
+        "Toán": {
+          "correct": 2,
+          "wrong": 3
+        },
+        "Đố vui Lớp 1": {
+          "correct": 1,
+          "wrong": 0
+        },
+        "Tiếng Việt": {
+          "correct": 3,
+          "wrong": 0
+        },
+        "Tự nhiên & Xã hội": {
+          "correct": 2,
+          "wrong": 0
+        }
+      },
+      "appUsageSnapshot": {
+        "date": "2026-12-27",
+        "remainingSeconds": 1800,
+        "currentApp": "LockWill",
+        "currentAppUpdatedAt": "2026-12-27T07:28:57",
+        "apps": [
+          {
+            "packageName": "com.lockwill.app",
+            "appName": "LockWill",
+            "seconds": 78,
+            "isBlockedApp": false,
+            "lastUsedAt": "2026-12-27T07:28:57"
+          }
+        ]
+      }
+    },
     {
       "id": "sess_1797766895331",
       "timestamp": "2026-12-20T18:41:35.331224",
