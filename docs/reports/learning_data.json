@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027-01-02T12:47:35.991504",
+  "updatedAt": "2027-01-02T16:08:30.875583",
   "deviceMonitors": [
     {
       "deviceKey": "Will_vivo_V2109",
@@ -11,29 +11,36 @@
       "deviceModel": "V2109",
       "osVersion": "Android 13 (SDK 33)",
       "currentApp": "LockWill",
-      "lastSeenAt": "2027-01-02T12:47:34",
+      "lastSeenAt": "2027-01-02T16:08:29",
       "remainingSeconds": 900,
       "apps": [
         {
           "packageName": "com.lockwill.app",
           "appName": "LockWill",
-          "seconds": 205,
+          "seconds": 1978,
           "isBlockedApp": false,
-          "lastUsedAt": "2027-01-02T12:47:34"
+          "lastUsedAt": "2027-01-02T16:08:29"
         },
         {
           "packageName": "com.android.launcher3",
           "appName": "Màn hình chính hệ thống",
-          "seconds": 46,
+          "seconds": 58,
           "isBlockedApp": false,
-          "lastUsedAt": "2027-01-02T12:45:26"
+          "lastUsedAt": "2027-01-02T13:04:04"
         },
         {
           "packageName": "com.google.android.youtube",
           "appName": "YouTube",
-          "seconds": 1819,
+          "seconds": 2077,
           "isBlockedApp": true,
-          "lastUsedAt": "2027-01-02T12:45:29"
+          "lastUsedAt": "2027-01-02T16:06:33"
+        },
+        {
+          "packageName": "com.candyroom.clubcraft",
+          "appName": "Party Craft",
+          "seconds": 643,
+          "isBlockedApp": true,
+          "lastUsedAt": "2027-01-02T13:04:02"
         }
       ]
     },
@@ -180,6 +187,84 @@
     }
   ],
   "sessions": [
+    {
+      "id": "sess_1798880909956",
+      "timestamp": "2027-01-02T16:08:29.957011",
+      "childName": "Will",
+      "age": 6,
+      "grade": 1,
+      "textbook": "Kết nối tri thức với cuộc sống",
+      "location": "Cam Ranh",
+      "deviceBrand": "vivo",
+      "deviceModel": "V2109",
+      "osVersion": "Android 13 (SDK 33)",
+      "totalQuestions": 19,
+      "firstTryCorrect": 12,
+      "wrongAttempts": 8,
+      "rewardMinutes": 15,
+      "subjectBreakdown": {
+        "Tự nhiên & Xã hội": {
+          "correct": 2,
+          "wrong": 0
+        },
+        "Toán": {
+          "correct": 2,
+          "wrong": 5
+        },
+        "Tiếng Việt": {
+          "correct": 6,
+          "wrong": 0
+        },
+        "Tiếng Anh Lớp 1": {
+          "correct": 0,
+          "wrong": 1
+        },
+        "Đố vui Lớp 1": {
+          "correct": 2,
+          "wrong": 0
+        },
+        "Đạo đức Lớp 1": {
+          "correct": 0,
+          "wrong": 1
+        }
+      },
+      "appUsageSnapshot": {
+        "date": "2027-01-02",
+        "remainingSeconds": 900,
+        "currentApp": "LockWill",
+        "currentAppUpdatedAt": "2027-01-02T16:08:29",
+        "apps": [
+          {
+            "packageName": "com.lockwill.app",
+            "appName": "LockWill",
+            "seconds": 1978,
+            "isBlockedApp": false,
+            "lastUsedAt": "2027-01-02T16:08:29"
+          },
+          {
+            "packageName": "com.android.launcher3",
+            "appName": "Màn hình chính hệ thống",
+            "seconds": 58,
+            "isBlockedApp": false,
+            "lastUsedAt": "2027-01-02T13:04:04"
+          },
+          {
+            "packageName": "com.google.android.youtube",
+            "appName": "YouTube",
+            "seconds": 2077,
+            "isBlockedApp": true,
+            "lastUsedAt": "2027-01-02T16:06:33"
+          },
+          {
+            "packageName": "com.candyroom.clubcraft",
+            "appName": "Party Craft",
+            "seconds": 643,
+            "isBlockedApp": true,
+            "lastUsedAt": "2027-01-02T13:04:02"
+          }
+        ]
+      }
+    },
     {
       "id": "sess_1798868854816",
       "timestamp": "2027-01-02T12:47:34.816221",
