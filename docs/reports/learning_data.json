@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027-01-02T17:28:04.867114",
+  "updatedAt": "2027-01-02T17:55:00.690514",
   "deviceMonitors": [
     {
       "deviceKey": "Will_vivo_V2109",
@@ -11,29 +11,29 @@
       "deviceModel": "V2109",
       "osVersion": "Android 13 (SDK 33)",
       "currentApp": "LockWill",
-      "lastSeenAt": "2027-01-02T17:28:02",
+      "lastSeenAt": "2027-01-02T17:54:58",
       "remainingSeconds": 900,
       "apps": [
         {
           "packageName": "com.lockwill.app",
           "appName": "LockWill",
-          "seconds": 2411,
+          "seconds": 2545,
           "isBlockedApp": false,
-          "lastUsedAt": "2027-01-02T17:28:02"
+          "lastUsedAt": "2027-01-02T17:54:58"
         },
         {
           "packageName": "com.android.launcher3",
           "appName": "Màn hình chính hệ thống",
-          "seconds": 72,
+          "seconds": 76,
           "isBlockedApp": false,
-          "lastUsedAt": "2027-01-02T17:01:22"
+          "lastUsedAt": "2027-01-02T17:29:12"
         },
         {
           "packageName": "com.google.android.youtube",
           "appName": "YouTube",
-          "seconds": 4472,
+          "seconds": 5373,
           "isBlockedApp": true,
-          "lastUsedAt": "2027-01-02T17:23:57"
+          "lastUsedAt": "2027-01-02T17:51:55"
         },
         {
           "packageName": "com.candyroom.clubcraft",
@@ -45,9 +45,9 @@
         {
           "packageName": "com.android.vending",
           "appName": "Cửa hàng Google Play",
-          "seconds": 8,
+          "seconds": 10,
           "isBlockedApp": true,
-          "lastUsedAt": "2027-01-02T17:01:16"
+          "lastUsedAt": "2027-01-02T17:29:09"
         }
       ]
     },
@@ -194,6 +194,91 @@
     }
   ],
   "sessions": [
+    {
+      "id": "sess_1798887299388",
+      "timestamp": "2027-01-02T17:54:59.388845",
+      "childName": "Will",
+      "age": 6,
+      "grade": 1,
+      "textbook": "Kết nối tri thức với cuộc sống",
+      "location": "Cam Ranh",
+      "deviceBrand": "vivo",
+      "deviceModel": "V2109",
+      "osVersion": "Android 13 (SDK 33)",
+      "totalQuestions": 27,
+      "firstTryCorrect": 17,
+      "wrongAttempts": 12,
+      "rewardMinutes": 15,
+      "subjectBreakdown": {
+        "Toán": {
+          "correct": 4,
+          "wrong": 7
+        },
+        "Tiếng Anh Lớp 1": {
+          "correct": 4,
+          "wrong": 0
+        },
+        "Đạo đức Lớp 1": {
+          "correct": 1,
+          "wrong": 0
+        },
+        "Tiếng Việt": {
+          "correct": 6,
+          "wrong": 1
+        },
+        "Tự nhiên & Xã hội": {
+          "correct": 1,
+          "wrong": 2
+        },
+        "Đố vui Lớp 1": {
+          "correct": 1,
+          "wrong": 0
+        }
+      },
+      "appUsageSnapshot": {
+        "date": "2027-01-02",
+        "remainingSeconds": 900,
+        "currentApp": "LockWill",
+        "currentAppUpdatedAt": "2027-01-02T17:54:58",
+        "apps": [
+          {
+            "packageName": "com.lockwill.app",
+            "appName": "LockWill",
+            "seconds": 2545,
+            "isBlockedApp": false,
+            "lastUsedAt": "2027-01-02T17:54:58"
+          },
+          {
+            "packageName": "com.android.launcher3",
+            "appName": "Màn hình chính hệ thống",
+            "seconds": 76,
+            "isBlockedApp": false,
+            "lastUsedAt": "2027-01-02T17:29:12"
+          },
+          {
+            "packageName": "com.google.android.youtube",
+            "appName": "YouTube",
+            "seconds": 5373,
+            "isBlockedApp": true,
+            "lastUsedAt": "2027-01-02T17:51:55"
+          },
+          {
+            "packageName": "com.candyroom.clubcraft",
+            "appName": "Party Craft",
+            "seconds": 950,
+            "isBlockedApp": true,
+            "lastUsedAt": "2027-01-02T17:01:12"
+          },
+          {
+            "packageName": "com.android.vending",
+            "appName": "Cửa hàng Google Play",
+            "seconds": 10,
+            "isBlockedApp": true,
+            "lastUsedAt": "2027-01-02T17:29:09"
+          }
+        ]
+      }
+    },
     {
       "id": "sess_1798885683700",
       "timestamp": "2027-01-02T17:28:03.700361",
